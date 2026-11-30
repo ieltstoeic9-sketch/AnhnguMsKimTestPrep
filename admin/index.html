@@ -87,7 +87,7 @@ const millis=t=>typeof t?.toMillis==='function'?t.toMillis():0;
 const studentLabel=a=>a.studentName||a.username||a.studentUid||'—';
 const testLabel=a=>[a.testType,a.collection,a.test].filter(Boolean).join(' · ')||a.testId||'—';
 const testKey=a=>[a.testType,a.collection,a.test].filter(Boolean).join('|')||a.testId||'';
-function bandText(a){if(!isWriting(a))return a.band??'—';if(a.overallBand!=null&&Number.isFinite(Number(a.overallBand)))return Number(a.overallBand).toFixed(1)+' (AI estimated)';return a.assessmentStatus==='pending'?'Pending AI assessment':a.assessmentStatus==='failed'?'AI assessment failed':a.assessmentStatus==='processing'?'AI assessment in progress':a.assessmentStatus==='not_assessable'?'Not assessable':'—';}
+function bandText(a){if(!isWriting(a))return a.band??'—';if(a.overallBand!=null&&Number.isFinite(Number(a.overallBand)))return Number(a.overallBand).toFixed(1);return a.assessmentStatus==='pending'?'Pending assessment':a.assessmentStatus==='failed'?'Assessment failed':a.assessmentStatus==='processing'?'Assessment in progress':a.assessmentStatus==='not_assessable'?'Not assessable':'—';}
 function fillFilter(id,entries,label){const el=$(id),old=el.value;el.replaceChildren(new Option(label,''));[...entries].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([k,v])=>el.add(new Option(v,k)));if([...el.options].some(o=>o.value===old))el.value=old;}
 function closeDetails(){$('details').classList.add('hidden');$('detailsBody').textContent='';$('writingDetail').replaceChildren();}
 $('closeDetails').addEventListener('click',closeDetails);
@@ -99,7 +99,7 @@ const writingPrompts={'gt-no20-test1-writing':[
 'gt-no20-test2-writing':[
   "It is ten years since you left college. You’d like to organise an event to celebrate this anniversary with all your friends and classmates from college. Write a letter to one of your college friends. In your letter: say what kind of celebration event you’d like to organise; explain why you think it would be good to celebrate in this way; describe what help you need to organise this event. Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: Dear ........................................,",
   "It is important for children, young adults, working people and the retired to have at least one hobby. What’s your opinion about this? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
-]};
+],"gt-no20-test3-writing":["You work for an entertainment company which plans to open a new theatre soon. You want to invite a famous actor to open the new theatre. Write a letter to this famous actor. In your letter: give some information about the new theatre; invite her/him to open the new theatre; explain why she/he would be a good person to open the theatre. Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: Dear ........................................,", "Nowadays it’s possible for people to buy many products or pay for treatments that help them to look younger. Is this a good thing or a bad thing? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."],"gt-no20-test4-writing":["You recently used a company to help you move your furniture and possessions to your new apartment. The removal company has now asked for your feedback about the service they provided. Write a letter to the removal company. In your letter: explain what went well on the day you moved house; praise an employee who was particularly helpful; mention an aspect of the service that you were not happy with. Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: Dear Sir or Madam,", "In some parts of the world, people buy far too many clothes. What are the reasons for this? How can people be persuaded to reduce the number of clothes they buy? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."]};
 function assessmentPrompt(p){
  const c={score:6,feedback:'Vietnamese feedback',evidence:[],limitations:[],suggestions:[]};
  const task=n=>({status:'assessed',criteria:{[n===1?'TA':'TR']:c,CC:c,LR:c,GRA:c},strengths:[],errors:[],sentenceUpgrades:[],improvementSuggestions:[]});
@@ -110,9 +110,9 @@ function renderAssessmentReport(root,r,overall){
  root.replaceChildren();root.classList.add('wr-report');
  appendText(root,'h2','Writing Assessment Report');
  const bandBox=document.createElement('div');bandBox.className='wr-band';root.append(bandBox);
- appendText(bandBox,'p','AI ESTIMATED WRITING BAND');appendText(bandBox,'strong',overall==null?'—':Number(overall).toFixed(1));
+ appendText(bandBox,'p','WRITING BAND');appendText(bandBox,'strong',overall==null?'—':Number(overall).toFixed(1));
  if(overall==null)appendText(bandBox,'p','Not assessable');
- appendText(root,'p','Manual AI Assessment · Practice estimate, not an official IELTS result.','muted');
+ appendText(root,'p','Practice estimate, not an official IELTS result.','muted');
  const names={TA:'Task Achievement',TR:'Task Response',CC:'Coherence & Cohesion',LR:'Lexical Resource',GRA:'Grammatical Range & Accuracy'};
  const block=(parent,title)=>{const el=document.createElement('section');el.className='wr-block';parent.append(el);appendText(el,'h4',title);return el;};
  const strings=(parent,title,values)=>{if(!Array.isArray(values)||!values.length)return;if(title)appendText(parent,'h5',title);const ul=document.createElement('ul');values.forEach(v=>appendText(ul,'li',String(v)));parent.append(ul);};
