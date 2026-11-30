@@ -95,7 +95,11 @@ function appendText(parent,tag,text,cls){const el=document.createElement(tag);el
 const assessmentURL='https://script.google.com/macros/s/AKfycbzBlbma_M2UlfdYVAFr9LMA4Av91VqD1PNPRK527UdzTN2BLzfojdxUEB-ERs6zeJ9eAQ/exec';
 const writingPrompts={'gt-no20-test1-writing':[
 'The younger sister of one of your friends is thinking about spending a year studying abroad as part of her university course. You did this recently, and she has asked you about your experience. Write a letter to your friend’s sister. In your letter: tell her where you studied during your year abroad; describe what you learnt about the country you studied in; explain why your year abroad was helpful for your studies. Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: Dear ....................',
-'In many countries, family members work together in their family business. Do you think family businesses have more advantages than disadvantages? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.' ]};
+'In many countries, family members work together in their family business. Do you think family businesses have more advantages than disadvantages? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.' ],
+'gt-no20-test2-writing':[
+  "It is ten years since you left college. You’d like to organise an event to celebrate this anniversary with all your friends and classmates from college. Write a letter to one of your college friends. In your letter: say what kind of celebration event you’d like to organise; explain why you think it would be good to celebrate in this way; describe what help you need to organise this event. Write at least 150 words. You do NOT need to write any addresses. Begin your letter as follows: Dear ........................................,",
+  "It is important for children, young adults, working people and the retired to have at least one hobby. What’s your opinion about this? Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words."
+]};
 function assessmentPrompt(p){
  const c={score:6,feedback:'Vietnamese feedback',evidence:[],limitations:[],suggestions:[]};
  const task=n=>({status:'assessed',criteria:{[n===1?'TA':'TR']:c,CC:c,LR:c,GRA:c},strengths:[],errors:[],sentenceUpgrades:[],improvementSuggestions:[]});
