@@ -570,10 +570,43 @@ import {auth,roleFor,db} from '../../../../shared/firebase.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 const reviewId=new URLSearchParams(location.search).get('review');
+const LISTENING_TEST_ID='gt-no20-test2-listening';
+function teacherReviewBackLink(record){
+  if(document.getElementById('teacherReviewBack'))return;
+  const link=document.createElement('a');
+  link.id='teacherReviewBack';
+  // Deterministic same-origin route: do not use history.back(), which may
+  // return to a broken or unrelated page after redirects/reloads.
+  // Any valid referrer must come from this app's teacher dashboard.
+  // Canonical admin dashboard address; never depend on referrer or browser history.
+  link.href=new URL('/AnhnguMsKimTestPrep/admin/',location.origin).href;
+  link.textContent='← BACK TO TEACHER DASHBOARD';
+  link.style.cssText='position:absolute;top:12px;right:16px;z-index:50;background:#102b50;color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 3px 12px #102b5033';
+  document.body.append(link);
+  document.title='Teacher Review · '+String(record.studentName||record.username||'Student')+' · Listening Test 2';
+}
 onAuthStateChanged(auth,async user=>{
   if(!user){window.kimAuthDenied('Vui lòng đăng nhập trước khi làm bài hoặc xem lịch sử.');return;}
   try{
     const role=await roleFor(user);
+    // Admins may ONLY enter through a saved-attempt Review URL, never START TEST.
+    if(role==='admin'){
+      if(!reviewId)throw new Error('Teacher review requires a saved attempt.');
+      if(!/^ielts_[a-f0-9]{64}$/.test(reviewId))throw new Error('Invalid review ID');
+      const attempt=await getDoc(doc(db,'attempts',reviewId));
+      if(!attempt.exists())throw new Error('Attempt not found or not permitted');
+      const record=attempt.data();
+      if(record.testId!==LISTENING_TEST_ID || String(record.skill||'').toLowerCase()!=='listening' ||
+         !Array.isArray(record.answers) || record.answers.length!==40){
+        throw new Error('Attempt does not match this Listening test');
+      }
+      // Teacher's Admin role and Firestore Rules independently protect this read.
+      // Do not invoke kimAuthReady(): it enables student START TEST and submissions.
+      if(typeof window.kimOpenSavedAttempt!=='function')throw new Error('Review is not ready');
+      window.kimOpenSavedAttempt(record);
+      teacherReviewBackLink(record);
+      return;
+    }
     if(role!=='student'){window.kimAuthDenied('Tài khoản hiện tại không phải học sinh đang hoạt động.');return;}
     const snap=await getDoc(doc(db,'students',user.uid));
     if(!snap.exists())throw new Error('Student profile unavailable');
@@ -584,9 +617,11 @@ onAuthStateChanged(auth,async user=>{
       if(!/^ielts_[a-f0-9]{64}$/.test(reviewId))throw new Error('Invalid review ID');
       const attempt=await getDoc(doc(db,'attempts',reviewId));
       if(!attempt.exists())throw new Error('Attempt not found');
-      if(attempt.data().studentUid!==user.uid)throw new Error('Access denied');
+      const record=attempt.data();
+      if(record.studentUid!==user.uid || record.testId!==LISTENING_TEST_ID ||
+         String(record.skill||'').toLowerCase()!=='listening')throw new Error('Access denied');
       if(typeof window.kimOpenSavedAttempt!=='function')throw new Error('Review is not ready');
-      window.kimOpenSavedAttempt(attempt.data());
+      window.kimOpenSavedAttempt(record);
     }
   }catch(err){window.kimAuthDenied('Không thể xác minh tài khoản hoặc mở bài đã lưu: '+(err.code||err.message));}
 });
