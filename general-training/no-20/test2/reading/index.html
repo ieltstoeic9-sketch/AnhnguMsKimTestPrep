@@ -711,14 +711,20 @@ function showSavedReviewRecord(record,attemptId){
   render();
   if(!REVIEW_ATTEMPT_ID)persist();
 }
-async function openSavedReadingReview(user){
+async function openSavedReadingReview(user,role){
   if(!REVIEW_ID_VALID){showReviewError('Invalid review link.');return;}
   try {
     const snap=await getDoc(doc(db,'attempts',REVIEW_ATTEMPT_ID));
     if(!snap.exists())throw new Error('This saved attempt was not found or is not accessible.');
     const record=snap.data();
-    if(record.studentUid!==user.uid || record.testId!==TEST_ID || String(record.skill||'').toLowerCase()!=='reading'){
-      throw new Error('This Reading attempt does not belong to your account or test.');
+    // The saved attempt must belong to this exact Reading test, regardless of viewer role.
+    if(record.testId!==TEST_ID || String(record.skill||'').toLowerCase()!=='reading'){
+      throw new Error('This saved attempt does not match this Reading test.');
+    }
+    // Verified Admin may VIEW another student's saved attempt; students may VIEW only their own.
+    // role is obtained from roleFor(user), not from URL parameters or client-supplied fields.
+    if(role!=='admin' && record.studentUid!==user.uid){
+      throw new Error('This Reading attempt does not belong to your account.');
     }
     if(!Array.isArray(record.answers) || record.answers.length!==40)throw new Error('Saved answers are incomplete.');
     showSavedReviewRecord(record,REVIEW_ATTEMPT_ID);
@@ -965,7 +971,7 @@ async function submitTest(reason='manual'){
  finally{state.submitting=false;persist()}
 }
 
-onAuthStateChanged(auth,async user=>{try{const role=await roleFor(user);if(user&&(role==='student'||role==='admin')){authUser=user;$('authStatus').textContent='Signed in · '+role;updateStartAvailability();if(REVIEW_ATTEMPT_ID)await openSavedReadingReview(user);else restore(user);}else{authUser=null;$('authStatus').textContent='Please sign in with your active student account from Homepage.';$('start').disabled=true;}}catch(e){$('authStatus').textContent='Could not verify account.';}});
+onAuthStateChanged(auth,async user=>{try{const role=await roleFor(user);if(user&&(role==='student'||role==='admin')){authUser=user;$('authStatus').textContent='Signed in · '+role;updateStartAvailability();if(REVIEW_ATTEMPT_ID)await openSavedReadingReview(user,role);else restore(user);}else{authUser=null;$('authStatus').textContent='Please sign in with your active student account from Homepage.';$('start').disabled=true;}}catch(e){$('authStatus').textContent='Could not verify account.';}});
 function rng(s){return s===0?[1,14]:s===1?[15,27]:[28,40]}
 function pindex(s,q){return s===0?(q<=7?0:1):s===1?(q<=21?0:1):0}
 function qgroup(q){return q<=7?[1,7]:q<=14?[8,14]:q<=21?[15,21]:q<=27?[22,27]:[28,40]}
