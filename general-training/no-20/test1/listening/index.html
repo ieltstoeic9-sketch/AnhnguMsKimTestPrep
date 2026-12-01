@@ -316,18 +316,10 @@ function teacherReviewBackLink(record){
   // Deterministic same-origin route: do not use history.back(), which may
   // return to a broken or unrelated page after redirects/reloads.
   // Any valid referrer must come from this app's teacher dashboard.
-  const dashboard=new URL('../../../../teacher/index.html',location.href);
-  let destination=dashboard.href;
-  try {
-    const from=document.referrer ? new URL(document.referrer,location.href) : null;
-    const accepted=/\/teacher\/(?:index\.html)?$/i;
-    if(from && from.origin===location.origin && accepted.test(from.pathname)){
-      destination=from.origin+from.pathname+from.search;
-    }
-  }catch(err){/* Use deterministic dashboard fallback. */}
-  link.href=destination;
+  // Canonical admin dashboard address; never depend on referrer or browser history.
+  link.href=new URL('/AnhnguMsKimTestPrep/admin/',location.origin).href;
   link.textContent='← BACK TO TEACHER DASHBOARD';
-  link.style.cssText='position:fixed;top:7px;right:12px;z-index:9999;background:#102b50;color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 3px 12px #102b5033';
+  link.style.cssText='position:absolute;top:12px;right:16px;z-index:50;background:#102b50;color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 3px 12px #102b5033';
   document.body.append(link);
   document.title='Teacher Review · '+String(record.studentName||record.username||'Student')+' · Listening Test 1';
 }
