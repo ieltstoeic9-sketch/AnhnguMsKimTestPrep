@@ -18,7 +18,7 @@
 .matching-matrix tr:has(input:checked) .qnum{background:#cce8dc}
 @media(max-width:1050px){.matching-matrix .prompt-head,.matching-matrix .prompt-cell{width:54%}.matching-matrix th,.matching-matrix td{padding:5px 1px}.matching-matrix .prompt-cell{padding:6px 4px}.matching-matrix .prompt-inner{gap:4px}.matching-matrix .prompt-inner .qnum{width:23px;height:23px;min-width:23px;font-size:11px}.matching-matrix input[type=radio]{width:13px;height:13px}.matching-matrix .flag{font-size:12px}}
 @media(max-width:720px){.matching-matrix{font-size:10px}.matching-matrix .prompt-head,.matching-matrix .prompt-cell{width:48%}.matching-matrix .matrix-radio{min-height:29px}.matching-matrix .matrix-text{overflow-wrap:anywhere}}
-.review-evidence{display:block;margin-top:7px;padding:8px 10px;background:#f1f6fb;border-left:3px solid #315f88;font-size:13px;font-weight:400}.review-evidence-button{margin-top:7px;font-size:12px;padding:5px 10px}.evidence-highlight{background:#fff0b0;outline:2px solid #e8b650;border-radius:3px}.review-correct{border-left:3px solid #315f88;padding-left:8px}.review-incorrect{border-left:3px solid #c92e35;padding-left:8px}.review-feedback{font-size:13px;margin:7px 0;color:#36485b;overflow-wrap:anywhere}.review-correct .review-feedback strong{color:#173858}.review-incorrect .review-feedback strong{color:#c92e35}.footer #submit{margin-left:auto;background:#143c66}.footer #finish{margin-left:0}.intro#resultPanel{max-width:980px;margin:16px auto}.intro#resultPanel #resultBody{font-size:19px;font-weight:700;overflow-wrap:anywhere}.note-completion{border:1px solid #cdd8e4;padding:12px;border-radius:8px;overflow-wrap:anywhere}.note-completion h3{text-align:center;margin:0 0 12px}.note-completion ul{padding-left:20px}.note-completion li{margin:9px 0}.note-answer{display:inline;white-space:normal;border:0;padding:2px 0}.note-answer .qnum{display:inline-flex;font-size:12px;padding:1px 6px;margin-right:3px}.note-answer .gap{display:inline-block;max-width:100%;width:clamp(90px,25vw,180px)}.note-answer .flag{vertical-align:middle}.note-answer .review-feedback{display:block}.note-completion ul ul{padding-left:12px}@media(max-width:720px){.note-completion{padding:7px}.note-completion ul{padding-left:13px}.note-answer .gap{width:95px}}
+.review-evidence{display:block;margin-top:7px;padding:8px 10px;background:#f1f6fb;border-left:3px solid #315f88;font-size:13px;font-weight:400}.review-correct-answer{display:block;margin-top:7px;padding:8px 10px;background:#f1f6fb;border-left:3px solid #173858;font-size:16px;font-weight:700;color:#173858;line-height:1.45}.review-evidence-button{margin-top:7px;font-size:12px;padding:5px 10px}.evidence-highlight{background:#fff0b0;outline:2px solid #e8b650;border-radius:3px}.review-correct{border-left:3px solid #315f88;padding-left:8px}.review-incorrect{border-left:3px solid #c92e35;padding-left:8px}.review-feedback{font-size:13px;margin:7px 0;color:#36485b;overflow-wrap:anywhere}.review-correct .review-feedback strong{color:#173858}.review-incorrect .review-feedback strong{color:#c92e35}.footer #submit{margin-left:auto;background:#143c66}.footer #finish{margin-left:0}.intro#resultPanel{max-width:980px;margin:16px auto}.intro#resultPanel #resultBody{font-size:19px;font-weight:700;overflow-wrap:anywhere}.note-completion{border:1px solid #cdd8e4;padding:12px;border-radius:8px;overflow-wrap:anywhere}.note-completion h3{text-align:center;margin:0 0 12px}.note-completion ul{padding-left:20px}.note-completion li{margin:9px 0}.note-answer{display:inline;white-space:normal;border:0;padding:2px 0}.note-answer .qnum{display:inline-flex;font-size:12px;padding:1px 6px;margin-right:3px}.note-answer .gap{display:inline-block;max-width:100%;width:clamp(90px,25vw,180px)}.note-answer .flag{vertical-align:middle}.note-answer .review-feedback{display:block}.note-completion ul ul{padding-left:12px}@media(max-width:720px){.note-completion{padding:7px}.note-completion ul{padding-left:13px}.note-answer .gap{width:95px}}
 
 /* Reading flag UI: hide repetitive flag buttons until question is active. */
 #right .flag{opacity:0;visibility:hidden;transition:opacity .14s ease;}
@@ -406,13 +406,13 @@ body.review-active #right .question:has(.review-gap-wrap) .review-feedback{displ
 #right{container-type:inline-size}
 .people-matching{display:grid;grid-template-columns:minmax(145px,38%) minmax(0,1fr);align-items:start;gap:12px}
 .people-matching>h3{grid-column:1/-1;margin:6px 0}
-.people-matching>.heading-bank{grid-column:1;display:flex;flex-direction:column;gap:6px;position:sticky;top:3px;max-height:75vh;overflow-y:auto;padding:2px}
+.people-matching>.heading-bank{grid-column:1;display:flex;flex-direction:column;gap:6px;position:sticky;top:3px;min-height:clamp(290px,48vh,500px);max-height:75vh;overflow-y:auto;padding:8px;border:1px dashed #c6d6e5;border-radius:9px;background:#fbfdff}
 .heading-bank-empty{border:1px dashed #9db3c8;border-radius:8px;padding:10px 12px;background:#f7fbff;color:#5b7085;font-size:14px}
 .people-matching>.people-questions{grid-column:2;margin-top:0;min-width:0}
 .people-matching .people-question{padding:10px 0}
 .people-matching .people-question .heading-slot{margin:6px 0 0 0;min-width:0;max-width:100%}
 .people-matching .people-question .heading-slot:not(.filled){width:100%}
-@container(max-width:500px){.people-matching{grid-template-columns:minmax(0,1fr)}.people-matching>.heading-bank,.people-matching>.people-questions{grid-column:1;position:static}.people-matching>.heading-bank{max-height:none}}
+@container(max-width:500px){.people-matching{grid-template-columns:minmax(0,1fr)}.people-matching>.heading-bank,.people-matching>.people-questions{grid-column:1;position:static}.people-matching>.heading-bank{max-height:none;min-height:190px}}
 
 /* Q31-35: returning a chosen person to the source bank clears only that answer. */
 #right .people-matching .heading-bank.person-bank-drop-over {
@@ -922,7 +922,7 @@ function decorateReview(){
     const answer=document.createElement('span');answer.textContent=' Your answer: '+(String(item.answer||'').trim()||'(blank)');
     feedback.append(badge,answer);
     if(typeof item.correctAnswer==='string'&&item.correctAnswer.trim()){
-      const key=document.createElement('div');key.className='review-evidence';
+      const key=document.createElement('div');key.className='review-correct-answer';
       key.textContent='Correct answer: '+item.correctAnswer;feedback.append(key);
     }
     if(detail)feedback.append(detail);
@@ -973,7 +973,7 @@ function personSlot(q){
  const id=String(state.answers[q]||'').toUpperCase(),i=id.length===1?'ABCDE'.indexOf(id):-1;
  return '<div class="heading-slot '+(i>=0?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+
  (i>=0?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(DATA.people[i])+'</span>':'')+
- (i>=0&&!state.done&&!reviewRecord?'<button type="button" class="heading-clear" data-clear-heading="'+q+'" aria-label="Clear '+q+'">×</button>':'')+'</div>';
+ '</div>';
 }
 function applyPeopleReview(q,item){
  const slot=document.querySelector('[data-drop-q="'+q+'"]');if(!slot)return;
