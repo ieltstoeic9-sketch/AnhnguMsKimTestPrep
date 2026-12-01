@@ -598,6 +598,12 @@ body:not(.review-active) #right .answers label:has(input:checked),
 body:not(.review-active) #right .letter-picker label:has(input:checked){background:#fff;border-color:#cad5e0}
 body:not(.review-active) #right .matching-matrix tr:has(input:checked) .qnum{background:#dfedf8;color:#173858}
 
+
+/* V4: Q28–34 matching information shares the same table-radio design as Q1–7. */
+#right .matching-matrix-ai .prompt-head,#right .matching-matrix-ai .prompt-cell{width:46%}
+#right .matching-matrix-ai th.option-head{width:6%}
+#right .matching-matrix-ai .matrix-radio{min-width:0}
+@media(max-width:1050px){#right .matching-matrix-ai .prompt-head,#right .matching-matrix-ai .prompt-cell{width:46%}}
 </style></head><body>
 <header class="bar"><div class="brand">ANH NGỮ MS. KIM<small>Key to IELTS Mastery</small></div><div class="crumb"><a href="../">← Test 3 skills</a> · General Training · Reading</div></header>
 <main><section id="intro" class="intro"><h1>IELTS General Training Reading</h1><p class="sub">No. 20 · Test 3 · 40 questions · 3 sections</p><h2>Choose your test mode</h2><div class="choice"><label><input type="radio" name="mode" value="practice"> <b>Practice Mode</b><div class="sub">Unlimited time · No countdown</div></label><label><input type="radio" name="mode" value="exam"> <b>Exam Mode</b><div class="sub">60-minute countdown</div></label></div><p id="authStatus" class="meta">Checking your sign-in…</p><button id="start" disabled>START TEST ▶</button><button id="resume" class="secondary resume-control hidden" type="button">RESUME PREVIOUS TEST</button><p id="resumeInfo" class="meta hidden"></p></section>
@@ -847,7 +853,7 @@ function applyGapReview(q,item){
 function applyChoiceReview(q,item){
   const correct=normAnswer(item.correctAnswer||'');
   const student=normAnswer(item.answer||'');
-  const selector=(q<=7)?'#q'+q+' .matrix-radio':(q>=28&&q<=34)?'#q'+q+' .letter-picker label':'#q'+q+' .answers label';
+  const selector=(q<=7||(q>=28&&q<=34))?'#q'+q+' .matrix-radio':'#q'+q+' .answers label';
   document.querySelectorAll(selector).forEach(label=>{
     const inp=label.querySelector('input');
     if(!inp)return;
@@ -1038,12 +1044,12 @@ function activateQuestion(q){
   const target=$('q'+q);if(target)target.classList.add('active-question');
   if(reviewRecord)selectReviewEvidence(q);
 }
-function reviewMatrix(){
- const options=['A','B','C','D','E'],rows=[];
- for(let q=1;q<=7;q++){
+function reviewMatrix(first=1,last=7){
+ const options=(first===28)?['A','B','C','D','E','F','G','H','I']:['A','B','C','D','E'],rows=[];
+ for(let q=first;q<=last;q++){
    rows.push('<tr id="q'+q+'"><td class="prompt-cell"><div class="prompt-inner"><span class="qnum">'+q+'</span><span class="matrix-text">'+esc(qs[q])+'</span>'+bookmarkButton(q)+'</div></td>'+options.map(letter=>'<td><label class="matrix-radio" aria-label="Question '+q+', option '+letter+'"><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+letter+'" '+(state.answers[q]===letter?'checked':'')+'></label></td>').join('')+'</tr>');
  }
- return '<table class="matching-matrix" aria-label="Events matching questions 1 to 7"><thead><tr><th class="prompt-head">Questions</th>'+options.map(a=>'<th class="option-head">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ return '<table class="matching-matrix'+(first===28?' matching-matrix-ai':'')+'" aria-label="Matching information questions '+first+' to '+last+'"><thead><tr><th class="prompt-head">Questions</th>'+options.map(a=>'<th class="option-head">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
 const gapHTML=q=>'<span class="note-answer question" id="q'+q+'"><span class="qnum">'+q+'</span> <input class="gap" data-q="'+q+'" aria-label="Answer '+q+'" value="'+esc(state.answers[q]||'')+'" maxlength="90" autocomplete="off">'+bookmarkButton(q)+'</span>';
 function flowStep(title,parts){return '<div class="flow-step">'+(title?'<h4>'+esc(title)+'</h4>':'')+parts.map(p=>'<p>'+p+'</p>').join('')+'</div>';}
@@ -1242,7 +1248,7 @@ function render(){
   if(q===1){out+=reviewMatrix();q=7;continue;}
   if(q>=8&&q<=21){out+=tfngQuestion(q);continue;}
   if(q===22){out+=applyForJobsSentences();q=27;continue;}
-  if(q>=28&&q<=34){out+=letterMatching(q);continue;}
+  if(q===28){out+=reviewMatrix(28,34);q=34;continue;}
   if(q===35){out+=peopleMatching();q=40;continue;}
  }
  $('right').innerHTML='<h2 class="question-title">'+(state.section<2?'Passage '+(pindex(state.section,activeQuestion)+1)+' · ':'')+'Questions '+start+'–'+end+'</h2>'+out;
