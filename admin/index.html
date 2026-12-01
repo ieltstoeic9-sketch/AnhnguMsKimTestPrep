@@ -191,8 +191,37 @@ function mountAssessment(root,a){
  publish.onclick=()=>{if(!validated||validated.raw!==input.value||!confirm('Công bố kết quả đánh giá cho bài này? Kết quả đã công bố không thể ghi đè bằng chức năng này.'))return;act(async()=>{const raw=validated.raw;say('Đang lưu kết quả...');const r=await call('writingAssessmentPublish',raw);if(!current())return;done=true;say('Backend xác nhận đã công bố. Đang tải lại lịch sử...');await loadAttempts([]);const fresh=allAttempts.find(v=>v.id===a.id&&isWriting(v));if(fresh&&['completed','not_assessable'].includes(fresh.assessmentStatus))showAttempt(fresh);else alert('Backend đã xác nhận lưu; chưa đọc lại được kết quả. Hãy tải lại trang để kiểm tra.');});};sync();
 }
 
-function showAttempt(a){closeDetails();$('details').classList.remove('hidden');$('detailsBody').classList.toggle('hidden',isWriting(a));$('writingDetail').classList.toggle('hidden',!isWriting(a));if(!isWriting(a)){const {source,...record}=a;$('detailsBody').textContent=JSON.stringify({...record,submittedAt:prettyDate(a.submittedAt)},null,2);}else{const root=$('writingDetail');appendText(root,'h3',studentLabel(a));appendText(root,'p',[testLabel(a),prettyDate(a.submittedAt),a.mode].filter(Boolean).join(' · '),'muted');appendText(root,'p',bandText(a),'muted');for(let n=1;n<=2;n++){appendText(root,'h3','Task '+n);appendText(root,'p',String(a['task'+n+'WordCount']??'—')+' words','muted');appendText(root,'pre',a['task'+n+'Answer']||'(No answer)','essay-view');}mountAssessment(root,a);}$('details').scrollIntoView({behavior:'smooth',block:'nearest'});}
-function renderAttempts(){closeDetails();const body=$('attemptsBody');body.replaceChildren();const filtered=allAttempts.filter(a=>(!$('filterSkill').value||a.skill?.toLowerCase()===$('filterSkill').value.toLowerCase())&&(!$('filterStudent').value||a.studentUid===$('filterStudent').value)&&(!$('filterTest').value||testKey(a)===$('filterTest').value)&&(!$('filterMode').value||a.mode===$('filterMode').value));if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Không có bài thi phù hợp.';tr.append(td);body.append(tr);return;}for(const a of filtered){const tr=document.createElement('tr');tr.className='click';const result=isWriting(a)?`Task 1: ${a.task1WordCount??'—'} words · Task 2: ${a.task2WordCount??'—'} words`:a.score==null?'—':`${a.score}/${a.total||40}`;[prettyDate(a.submittedAt),studentLabel(a),testLabel(a),a.skill||'—',result,bandText(a)].forEach(v=>appendText(tr,'td',v));const td=document.createElement('td'),btn=appendText(td,'button',isWriting(a)?'VIEW WRITING':'VIEW DETAILS','history-action');btn.type='button';btn.addEventListener('click',e=>{e.stopPropagation();showAttempt(a)});tr.append(td);tr.addEventListener('click',()=>showAttempt(a));body.append(tr);}}
+function reviewUrl(a){
+  if(!a||isWriting(a)||typeof a.testId!=='string'||!/^ielts_[a-f0-9]{64}$/.test(String(a.id||'')))return null;
+  // Whitelist validated IELTS test IDs to avoid an arbitrary redirect.
+  const match=/^(gt|ac)-no(\d{1,4})-test(\d{1,4})-(listening|reading)$/.exec(a.testId);
+  if(!match)return null;
+  const collection=Number(match[2]),test=Number(match[3]);
+  if(collection<1||collection>9999||test<1||test>9999)return null;
+  const kind=match[1]==='gt'?'general-training':'academic';
+  return '../'+kind+'/no-'+collection+'/test'+test+'/'+match[4]+'/index.html?review='+encodeURIComponent(a.id);
+}
+function showAttempt(a){
+  if(!isWriting(a)){
+    const url=reviewUrl(a);
+    if(url){
+      // Open the existing exam Review, preserving the saved attempt and Admin login.
+      window.location.assign(url);
+      return;
+    }
+    closeDetails();$('details').classList.remove('hidden');
+    $('detailsBody').classList.remove('hidden');$('writingDetail').classList.add('hidden');
+    $('detailsBody').textContent='Không có đường dẫn Review hợp lệ cho bài thi này. Kiểm tra Test ID và Attempt ID.';
+    $('details').scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+  closeDetails();$('details').classList.remove('hidden');
+  $('detailsBody').classList.add('hidden');$('writingDetail').classList.remove('hidden');
+  const root=$('writingDetail');appendText(root,'h3',studentLabel(a));appendText(root,'p',[testLabel(a),prettyDate(a.submittedAt),a.mode].filter(Boolean).join(' · '),'muted');appendText(root,'p',bandText(a),'muted');
+  for(let n=1;n<=2;n++){appendText(root,'h3','Task '+n);appendText(root,'p',String(a['task'+n+'WordCount']??'—')+' words','muted');appendText(root,'pre',a['task'+n+'Answer']||'(No answer)','essay-view');}
+  mountAssessment(root,a);$('details').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderAttempts(){closeDetails();const body=$('attemptsBody');body.replaceChildren();const filtered=allAttempts.filter(a=>(!$('filterSkill').value||a.skill?.toLowerCase()===$('filterSkill').value.toLowerCase())&&(!$('filterStudent').value||a.studentUid===$('filterStudent').value)&&(!$('filterTest').value||testKey(a)===$('filterTest').value)&&(!$('filterMode').value||a.mode===$('filterMode').value));if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Không có bài thi phù hợp.';tr.append(td);body.append(tr);return;}for(const a of filtered){const tr=document.createElement('tr');tr.className='click';const result=isWriting(a)?`Task 1: ${a.task1WordCount??'—'} words · Task 2: ${a.task2WordCount??'—'} words`:a.score==null?'—':`${a.score}/${a.total||40}`;[prettyDate(a.submittedAt),studentLabel(a),testLabel(a),a.skill||'—',result,bandText(a)].forEach(v=>appendText(tr,'td',v));const td=document.createElement('td'),btn=appendText(td,'button','VIEW REVIEW','history-action');btn.type='button';btn.addEventListener('click',e=>{e.stopPropagation();showAttempt(a)});tr.append(td);tr.addEventListener('click',()=>showAttempt(a));body.append(tr);}}
 for(const id of ['filterSkill','filterStudent','filterTest','filterMode'])$(id).addEventListener('change',renderAttempts);
 async function loadAttempts(issues){const generation=++historyGeneration,uid=auth.currentUser?.uid;const sources=['attempts','writingAttempts'];const outcomes=await Promise.allSettled(sources.map(source=>getDocs(query(collection(db,source),orderBy('submittedAt','desc'),limit(200)))));if(generation!==historyGeneration||auth.currentUser?.uid!==uid)return;allAttempts=[];outcomes.forEach((r,i)=>{if(r.status==='fulfilled'){allAttempts.push(...r.value.docs.map(d=>({...d.data(),id:d.id,source:sources[i]})));}else issues.push('Không đọc được '+sources[i]+': '+(r.reason?.code||r.reason?.message||'Unknown error'));});allAttempts.sort((a,b)=>millis(b.submittedAt)-millis(a.submittedAt));$('attemptCount').textContent=allAttempts.length;$('attemptsStatus').textContent=[...issues,'Hiển thị tối đa 200 bài gần nhất từ mỗi nguồn.'].join(' · ');fillFilter('filterStudent',new Map(allAttempts.filter(a=>a.studentUid).map(a=>[a.studentUid,studentLabel(a)+(a.username?' (@'+a.username+')':'')])), 'All students');fillFilter('filterTest',new Map(allAttempts.filter(a=>testKey(a)).map(a=>[testKey(a),testLabel(a)])),'All tests');renderAttempts();}
 onAuthStateChanged(auth,async u=>{if(!u){historyGeneration++;allAttempts=[];allStudents=[];closeDetails();$('attemptsBody').replaceChildren();$('studentsBody').replaceChildren();show('signin');$('logout').classList.add('hidden');return}try{const role=await roleFor(u);if(role!=='admin'){await signOut(auth);show('signin');$('loginError').textContent='Tài khoản này không có quyền Administrator.';return}show('board');$('logout').classList.remove('hidden');$('who').textContent='Signed in: '+(u.email||'Admin');await loadData()}catch(e){show('signin');$('loginError').textContent='Không kiểm tra được quyền Admin. Vui lòng kiểm tra Security Rules.'}});
