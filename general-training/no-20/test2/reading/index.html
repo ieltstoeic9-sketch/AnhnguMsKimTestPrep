@@ -412,10 +412,95 @@ body.review-active #right .question:has(.review-gap-wrap) .review-feedback{displ
 .people-matching .people-question .heading-slot{margin:6px 0 0 0;min-width:0;max-width:100%}
 .people-matching .people-question .heading-slot:not(.filled){width:100%}
 @container(max-width:500px){.people-matching{grid-template-columns:minmax(0,1fr)}.people-matching>.heading-bank,.people-matching>.people-questions{grid-column:1;position:static}.people-matching>.heading-bank{max-height:none}}
+
+/* Q31-35: returning a chosen person to the source bank clears only that answer. */
+#right .people-matching .heading-bank.person-bank-drop-over {
+  outline:2px dashed #315f88;outline-offset:-2px;background:#e3f1ff;border-radius:9px;
+}
+#right .people-matching .heading-slot-text {touch-action:none}
+
+/* V3: Instructions must be as legible as question text, not small or muted. */
+#right .hint{font-size:16px;line-height:1.58;color:#243747;font-weight:400;background:#f1f5f9;padding:9px 12px;border-radius:8px}
+@media(max-width:720px){#right .hint{font-size:13px;line-height:1.58}}
+
+/* V4 — readable Matching People cards; including cards already used. */
+#right .people-matching .heading-option,
+#right .people-matching .heading-option strong {
+  color:#173858;
+  font-size:16px;
+  font-weight:650;
+  line-height:1.5;
+}
+#right .people-matching .heading-option{padding:10px 12px;background:#f3f7fc;border-color:#b9cbdc}
+#right .people-matching .heading-option strong{font-weight:850}
+#right .people-matching .heading-option.used{opacity:1;background:#eaf1f8;border-style:dashed}
+#right .people-matching .heading-option:hover{background:#e3f1ff;border-color:#315f88}
+@media(max-width:720px){#right .people-matching .heading-option,#right .people-matching .heading-option strong{font-size:14px}}
+
+/* V5: Reading Bookmark at END OF QUESTION LINE, never beside answer input.
+   The question number and word entry remain an unbroken inline unit.
+   A narrow rail at the right edge of each relevant text line holds the icon. */
+#right .note-completion .note-answer{
+  display:inline-flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  vertical-align:middle!important;gap:4px!important;white-space:nowrap!important;
+  width:auto!important;max-width:100%!important;margin:0 2px!important;padding:0!important;
+}
+#right .note-completion .note-answer .qnum{flex:0 0 auto;margin:0}
+#right .note-completion .note-answer .gap{
+  flex:0 1 auto;min-width:0;max-width:min(150px,38vw);margin:0;
+}
+#right .note-completion :is(.flow-step p,.training-table td,.summary-notes p){
+  position:relative;padding-right:33px!important;
+}
+#right .note-completion .note-answer .bookmark-btn{
+  position:absolute!important;top:var(--bookmark-line-top,0px)!important;right:2px!important;
+  margin:0!important;padding:2px!important;width:25px!important;min-width:25px!important;
+  height:28px!important;min-height:28px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  opacity:1!important;visibility:visible!important;
+}
+#right .note-completion .note-answer .bookmark-btn svg{width:16px;height:19px}
+@media(max-width:720px){
+  #right .note-completion .note-answer{gap:3px!important;margin:0 1px!important}
+  #right .note-completion .note-answer .gap{max-width:min(105px,31vw)!important}
+  #right .note-completion :is(.flow-step p,.training-table td,.summary-notes p){padding-right:28px!important}
+  #right .note-completion .note-answer .bookmark-btn{width:23px!important;min-width:23px!important}
+}
+body.review-active #right .note-completion .note-answer .bookmark-btn{display:none!important}
+/* V5: Question navigator and action buttons share one horizontal band. */
+.nav-footer-band{display:flex;align-items:stretch;gap:8px;min-width:0;min-height:0;flex:0 0 auto}
+body.reading-active .nav-footer-band{max-height:clamp(108px,26dvh,180px)}
+.nav-footer-band .question-nav{flex:1 1 0;min-width:0;width:0;margin:0!important;max-height:100%!important}
+body.reading-active .nav-footer-band .footer,
+#workspace:fullscreen .nav-footer-band .footer{
+  flex:0 0 155px;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:center;gap:8px!important;margin:0!important;
+}
+.nav-footer-band .footer button{
+  width:100%;white-space:normal;text-align:center;line-height:1.25;
+  font-size:12px!important;min-height:36px!important;padding:6px 7px!important;
+  margin:0!important;
+}
+body.review-active .nav-footer-band .footer{display:none!important}
+body.review-active .nav-footer-band .question-nav{width:100%;flex:1 1 auto}
+#workspace:fullscreen .nav-footer-band{max-height:clamp(108px,26dvh,180px);flex:0 0 auto}
+@media(max-width:850px){
+  body.reading-active .nav-footer-band .footer,
+  #workspace:fullscreen .nav-footer-band .footer{flex-basis:112px;gap:5px!important}
+  .nav-footer-band .footer button{font-size:11px!important;min-height:35px!important;padding:4px!important}
+}
+@media(max-width:490px){
+  .nav-footer-band{flex-direction:column;gap:4px}
+  body.reading-active .nav-footer-band{max-height:195px}
+  .nav-footer-band .question-nav{width:100%;max-height:132px!important;flex:1 1 auto}
+  body.reading-active .nav-footer-band .footer,
+  #workspace:fullscreen .nav-footer-band .footer{flex:0 0 auto;flex-direction:row;justify-content:space-between}
+  .nav-footer-band .footer button{width:calc(50% - 3px);min-height:30px!important}
+}
 </style></head><body>
 <header class="bar"><div class="brand">ANH NGỮ MS. KIM<small>Key to IELTS Mastery</small></div><div class="crumb"><a href="../">← Test 2 skills</a> · General Training · Reading</div></header>
 <main><section id="intro" class="intro"><h1>IELTS General Training Reading</h1><p class="sub">No. 20 · Test 2 · 40 questions · 3 sections</p><h2>Choose your test mode</h2><div class="choice"><label><input type="radio" name="mode" value="practice"> <b>Practice Mode</b><div class="sub">Unlimited time · No countdown</div></label><label><input type="radio" name="mode" value="exam"> <b>Exam Mode</b><div class="sub">60-minute countdown</div></label></div><p id="authStatus" class="meta">Checking your sign-in…</p><button id="start" disabled>START TEST ▶</button><button id="resume" class="secondary resume-control hidden" type="button">RESUME PREVIOUS TEST</button><p id="resumeInfo" class="meta hidden"></p></section>
-<section id="resultPanel" class="result-panel hidden" aria-live="polite" aria-label="Saved Reading Result"><a class="history-button" href="../../../../student/">VIEW MY TEST HISTORY</a><div class="result-caption"><strong>SAVED READING RESULT</strong><span class="saved-indicator">✓ Saved attempt</span></div><div class="result-metrics" id="resultBody"><div class="result-tile"><strong id="resultScore">—</strong><span>Score</span></div><div class="result-tile"><strong id="resultAccuracy">—</strong><span>Accuracy</span></div><div class="result-tile"><strong id="resultBand">—</strong><span>IELTS Band</span></div></div></section><section class="workspace" id="workspace"><div class="topline"><strong id="which">SECTION 1</strong><span class="meta" id="progress">0 / 40 answered</span><span class="timer" id="timer">—</span><div id="reviewTools" class="review-tools hidden" aria-label="Review controls"><span id="reviewQuickScore" class="review-score-line"></span><button type="button" id="reviewResultToggle" aria-expanded="false">RESULT</button><button type="button" id="reviewNavToggle" aria-expanded="false">QUESTIONS</button><button type="button" id="reviewFullscreenToggle">EXPAND REVIEW</button><a class="history-quick" href="../../../../student/">HISTORY</a></div></div><div class="split" id="split"><article class="pane passage" id="left" aria-label="Reading passage"></article><div class="divider" id="drag" role="separator" aria-label="Resize passage and questions" tabindex="0"></div><article class="pane" id="right" aria-label="Reading questions"></article></div><div id="numbers" class="question-nav" aria-label="Question navigation"></div><div class="footer"><button id="finish" class="secondary">RESET / PRACTISE AGAIN</button><button id="submit" type="button">SUBMIT TEST</button></div><div class="notice" id="notice" aria-live="polite"></div><div id="floatingHighlight" class="floating-highlight hidden" role="toolbar" aria-label="Text highlighting"><button type="button" id="floatingHighlightAction">Highlight</button></div><div id="examLock" class="exam-lock hidden" role="alertdialog" aria-modal="true" aria-labelledby="examLockTitle"><div class="exam-lock-card"><h2 id="examLockTitle">EXAM MODE · FULLSCREEN REQUIRED</h2><p>To continue this exam, return to fullscreen. The 60-minute timer continues while this screen is shown.</p><p class="meta">Browsers still allow system shortcuts such as Esc and Alt+Tab; this page blocks access to questions until fullscreen is restored.</p><button id="returnFullscreen" type="button">RETURN TO FULLSCREEN</button></div></div></section></main>
+<section id="resultPanel" class="result-panel hidden" aria-live="polite" aria-label="Saved Reading Result"><a class="history-button" href="../../../../student/">VIEW MY TEST HISTORY</a><div class="result-caption"><strong>SAVED READING RESULT</strong><span class="saved-indicator">✓ Saved attempt</span></div><div class="result-metrics" id="resultBody"><div class="result-tile"><strong id="resultScore">—</strong><span>Score</span></div><div class="result-tile"><strong id="resultAccuracy">—</strong><span>Accuracy</span></div><div class="result-tile"><strong id="resultBand">—</strong><span>IELTS Band</span></div></div></section><section class="workspace" id="workspace"><div class="topline"><strong id="which">SECTION 1</strong><span class="meta" id="progress">0 / 40 answered</span><span class="timer" id="timer">—</span><div id="reviewTools" class="review-tools hidden" aria-label="Review controls"><span id="reviewQuickScore" class="review-score-line"></span><button type="button" id="reviewResultToggle" aria-expanded="false">RESULT</button><button type="button" id="reviewNavToggle" aria-expanded="false">QUESTIONS</button><button type="button" id="reviewFullscreenToggle">EXPAND REVIEW</button><a class="history-quick" href="../../../../student/">HISTORY</a></div></div><div class="split" id="split"><article class="pane passage" id="left" aria-label="Reading passage"></article><div class="divider" id="drag" role="separator" aria-label="Resize passage and questions" tabindex="0"></div><article class="pane" id="right" aria-label="Reading questions"></article></div><div class="nav-footer-band"><div id="numbers" class="question-nav" aria-label="Question navigation"></div><div class="footer" aria-label="Test actions"><button id="finish" class="secondary">RESET / PRACTISE AGAIN</button><button id="submit" type="button">SUBMIT TEST</button></div></div><div class="notice" id="notice" aria-live="polite"></div><div id="floatingHighlight" class="floating-highlight hidden" role="toolbar" aria-label="Text highlighting"><button type="button" id="floatingHighlightAction">Highlight</button></div><div id="examLock" class="exam-lock hidden" role="alertdialog" aria-modal="true" aria-labelledby="examLockTitle"><div class="exam-lock-card"><h2 id="examLockTitle">EXAM MODE · FULLSCREEN REQUIRED</h2><p>To continue this exam, return to fullscreen. The 60-minute timer continues while this screen is shown.</p><p class="meta">Browsers still allow system shortcuts such as Esc and Alt+Tab; this page blocks access to questions until fullscreen is restored.</p><button id="returnFullscreen" type="button">RETURN TO FULLSCREEN</button></div></div></section></main>
 <script id="testData" type="application/json">{"passages":[[["Great cycling trails",[["","Why not take the bike and try one of these wonderful cycling routes next weekend?"],["A · Bo’ness to Blackness Castle, Edinburgh","If you like cycling on flat ground and enjoy having interesting things to look at, this is one of the best trails in Scotland. Among its plus points, there are fantastic views of three of the bridges across the river Forth. Simply return by the same path or continue on to South Queensferry for a longer day out."],["B · The Montgomery Canal cycle path, Wales","Dragonflies, swans, buzzards, fish and other creatures can be spotted as you cycle alongside the canal. The path is in good condition and broad enough for a family to ride safely. A day out cycling in the area can also include a visit to the nearby thirteenth-century Powis Castle and its beautiful gardens."],["C · A walking and cycling path in Birmingham, West Midlands","The busy city of Birmingham has several well-known bike trails, including a quiet route along the Bourn Brook to Woodgate Valley country park. One hump-backed bridge is best walked across, but the rest of the route is flat and suitable for a range of bikes. It’s then 2km along the signposted path to Woodgate Valley, which is perfect for picnics, has a family-friendly visitor attraction especially known for its sheep, and offers a break from cycling."],["D · The Cycle Trail in the Forest of Dean, Gloucestershire","The path is on a former railway route from the time when the area was involved in coal mining. Cyclists can visit sites from this period on the way, but those just along for the views won’t be disappointed. Stop for lunch at one of the numerous picnic spots along the way. The route is circular, fully marked and suitable for the whole family, including the dog."],["E · The Wirral Trail, Liverpool","The trail is safe, flat and with plenty of cafés on the way. Take in the views of North Wales, have a rest on the beach at Caldy or Thurstaston, then cross the border into Cheshire and on towards Chester. Both West Kirby and Chester have regular direct trains back to Liverpool."]]],["What steps to take to become a fashion designer",[["","First, it’s important to think about what types of fashion designers are in demand currently. There are so many womenswear designers, yet not as many menswear, sportswear or accessories designers. Opportunities might be greater in those categories."],["","When applying for internships, think about what you’ll bring to the company as well as what they can offer you: Is the company going to teach you skills that are relevant to your future career? What mix of skills can you bring to the company that is relevant to their needs? Try to find the company that’s the right fit for you, and you are much more likely to be what the company is looking for as well."],["","Knocking on doors can lead to fantastic opportunities: Designers are very busy and overwhelmed with people applying to work with them, but they’re far more impressed by people that try that little bit harder. For example, some graduates go overseas to New York or Milan to deliver a self-directed design project and CV to the designer of their choice. Of course that can lead to considerable expense, but it often results in success."],["","Make use of online fashion and business networking sites. Create your profile on each one, as you never know who might be looking. Apply to as many fashion hiring agencies as you can – there are more than 20 in the UK alone. Not all of them take on new graduates, but try them all anyway."],["","Consider your training and fill in any gaps in it. Assistant designers and interns can make themselves more employable through investing time in obtaining, for example, computer-aided design (CAD) skills. Unfortunately, not all colleges and universities have CAD as an integral part of their courses. If this has affected you, you should study using online learning applications."],["","Finally, talent is not enough – you need to get out there and make sure everybody knows about your skills. Graduates should be aware that they need to be proactive and persistent. It’s all down to developing new contacts and utilising the ones you already have."]]]],[["Types of training in business",[["","The type of training provided in a business will depend on the resources available for training, the type of company, and the priority the company places on training."],["","Technical training is a type of training meant to teach the new employee the technological aspects of the job. For example, in a consulting business, technical training might be used so the consultant knows how to operate the system to input the number of hours that should be charged to a client. In a restaurant, the server might need to be trained on how to process customers’ orders using a tablet."],["","In production focussed businesses, quality training involves familiarizing employees with the means of preventing, detecting, and eliminating non-quality products. In a world where quality can set your business apart from competitors, this type of training provides employees with the knowledge to recognize products that are not up to quality standards and teaches them what action to take in this scenario. This type of training can result in cost savings in production as well as provide an edge in the marketing of the product."],["","Skills training includes proficiencies needed to actually perform the job. For example, an administrative assistant might be trained in how to answer the phone, while a salesperson might be trained in assessment of customer needs and on how to offer the customer the necessary information to make a buying decision. A cashier needs to know not only the technology to ring something up on the till, but what to do if something has been given the wrong price."],["","A fourth type of training is called ‘soft skills’ training. Soft skills refer to personality traits and personal habits that may influence relationships with other people. Executives say there is an increasing need for people who have not only the technical skills to do a job but also the necessary soft skills, such as being good at different types of communication, including listening to colleagues and customers. In a retail or restaurant environment, essential soft skills might include how to motivate others, establish rapport and keep a conversation going. Skills such as these are used in every interaction with customers and are a key component of the customer experience."]]],["The small business lifecycle",[["","From the moment you make the decision to set up a business, you’re in the ‘business lifecycle’. This will see you progress from idea to startup, and if successful, through to the growth and maturity phases."],["","Stage 1 is Initial Development. This is the very beginning of the business lifecycle. You’ve got your business idea and you’re ready to take the plunge. But before you do this you should get as many opinions as possible from friends, family, colleagues, or any industry specialists you have access to. Ultimately, the success of your business will come down to your own abilities, the state of the market and, of course, the decisions you make about the source of finance for your startup."],["","Once you’re satisfied that your idea is ready to go, you move on to Stage 2, which is Startup. Many believe this is the riskiest stage of the entire lifecycle, since mistakes made then can have an impact many years later. Based on the feedback from your first customers, you have to be ready to adapt your product or service. It can even get to the point where you are making so many changes to it that you start to feel a bit confused about what you’re doing. Don’t worry—this feeling will soon disappear as your company develops."],["","Stage 3 is Establishment. You should now be seeing your profits improve slowly and steadily, but you may struggle to divide the time available to you between the growing demands of your business. Employing the right people is essential, so you need to take a major part in recruitment. It is your job now to start establishing order and cohesion as you mobilize your team according to clearly defined and communicated goals."],["","By Stage 4, Expansion, you may see rapid growth in profits and wish to move forward. However, you need to be aware of the risks of expanding too carelessly, and should keep an eye on how far expansion might affect the quality of what you provide to your existing customers."],["","Stage 5 is Maturity. Here you may wish to further expand the business. Many companies in this situation bring in a new leader at this stage, to face the new challenges. Other entrepreneurs may decide that they should sell the company at this stage, and move on to a new project."]]]],[["The nursery that took all the children’s toys away",[["","Do toys stifle children’s creativity? One Munich nursery decided to find out. Sarah Jewell reports."],["","Children are ready consumers, particularly of toys. Their toy chests may be bursting but they are still desperate for the latest doll or train set. Depriving children of their toys seems unkind, yet a growing number of nurseries in Germany do just this. For three months of the year they put away their toys and all that is left to play with are the tables, chairs and a few blankets."],["","The project is called Der Spielzeugfreie Kindergarten (the nursery without toys) and was founded by Rainer Strick and Elke Schubert, public health officers who worked with adults suffering from various forms of addiction. They were concerned about the addictive habits that start early in childhood and wanted to show that children can play happily and creatively when they are not being ‘suffocated’ by their toys."],["","One of the nurseries that has been following this project for the past two years is the Friedrich-Engels-Bogen nursery in Munich. Gisela Marti, a teacher there, says: “In these three months we offer the children space and time to get to know themselves.” The aim is to make the children ‘self-confident, able to bear conflict and frustration, able to say “yes” as well as “no” and also aware of their weaknesses and strengths’. According to Gisela Marti, the children’s day is deliberately unstructured as one of the basic beliefs of the project is that children spend too much time being rushed around from one activity to another and they end up with a ‘reduced space for life’. The children are encouraged to do what they want, in their own way."],["","A video taken of the children during the three-month toy-free period shows them on the first day staring at each other hesitantly and looking apprehensively around the big, empty classroom. One of the nursery teachers, Gudrun Huber, says: “We left them alone, even if they were bored, because sometimes things in life are boring and you have to learn to cope.” On the second day the children are filmed playing with the chairs and blankets. They make a den by draping the blankets over the tables and weighing them down with shoes, and then they start running around the room, chatting and laughing excitedly. Gudrun Huber explains how this put them in an entirely different mood: “Once the children realised they could do what they liked and they were in control, they really went a bit mad – they got very boisterous and excited, climbing all over the furniture.” Initially it was difficult for the staff, not just because it was unbearably noisy, but because, as Gudrun Huber says: “It was difficult to hold back and let the children be.”"],["","Like Gudrun Huber, Gisela Marti found it hard to re-evaluate the rules she was used to: “They weren’t allowed to do anything really dangerous, but they were allowed to jump on the chairs and tables, and that is not something they would normally be allowed to do. As a teacher you do have to have confidence in the children.” But she adds: “Everyone has to work within their own boundaries and some teachers will allow more dangerous and active play than others.”"],["","Gisela Marti found that once the children settled down to the new regime, they invented games: “They loved acting and putting on a show, or pretending to be in a circus or on a train, but most importantly, all the time they were playing, they were learning to socialise.”"],["","Two weeks before the end of the project the teachers and children had a group discussion about which toys they would like brought back. The children were happy to get their toys back, but they were also aware that they had fun without them. As one little boy in Gudrun Huber’s class said: “I like having no toys because then you can use your imagination instead.”"],["","At the end of the project, Elke Schubert thought there were definite benefits. “We find that children on the project concentrate better when they work, integrate better into groups and communicate better than the children who didn’t take part.”"],["","The parents were also positive about how the ‘time without toys’ affected their children. Some parents have even copied the nursery’s example. As one father said: “Klaus used to get out all his toys and spread them all over the room and they got in such a mess that he wasn’t playing properly with any of them. So we put all the toys away in the cellar and now we only get out what he actually wants to play with and he gets much less frustrated.”"],["","Elsa Davies is Director of the National Playing Fields Association. She says: “The most natural and durable learning happens through play and often play which is freely chosen by the child. Teachers often underestimate the power of that learning.”"]]]]],"questions":{"1":"People who like finding out about industrial history may find this cycle trail interesting.","2":"Cyclists might find it advisable to get off their bikes on this trail and go a short distance on foot.","3":"It is possible to buy something to eat when cycling along this trail.","4":"People can stop on this trail and see some farm animals.","5":"Cyclists can stop for a while on this trail and sit by the sea.","6":"A very old building is close to this trail and is open to the public.","7":"Riders can extend the distance they cycle if they take this trail.","8":"Consider whether to specialise in a less popular area, such as {gap} rather than clothing.","9":"Try to get an internship in a business where you will be a good {gap}.","10":"Having identified a business where you want to work, go and hand in the application personally, even if this involves significant {gap}.","11":"To get your work seen, make sure you produce a {gap} on various digital platforms","12":"and approach specialist {gap} involved in recruiting fashion designers.","13":"Review the {gap} you have done and make sure it is as comprehensive as possible by gaining further expertise.","14":"Do not rely on your ability alone, and establish as many useful {gap} as possible.","15":"Consulting: keeping a record of the {gap} worked","16":"Restaurants: dealing with computerised {gap}","17":"Factory workers: identification of low-quality products and the appropriate action resulting in lower production costs and more effective {gap}","18":"Administrative assistant: using the {gap}","19":"Sales: evaluating the {gap} of clients and providing assistance","20":"Cashier: using a cash till and dealing with an incorrect {gap}","21":"Skills in communication, e.g. {gap}","22":"Once you have your business idea, ask for different people’s {gap} about it.","23":"Remember that {gap} at this stage can affect the future success of the business.","24":"Don’t worry if you are {gap} by all the changes at this stage.","25":"It’s particularly important to be personally involved with {gap} and to build up an effective team with clear goals.","26":"Careful planning is necessary to ensure that {gap} is not affected.","27":"To maintain growth rates, it may be necessary for the company to have a different {gap}.","28":"What does Gisela Marti criticise about nurseries in the third paragraph?","29":"When talking about danger, Gisela Marti suggests that teachers may have to","30":"How did the children feel about getting their toys back?","31":"Those children who are not part of the project have poorer social skills than those who are.","32":"A goal of the project is to enable children to express both agreement and disagreement.","33":"An excess of toys can lead to irritation in a child.","34":"People working in education may fail to appreciate the importance of children deciding themselves how to fill their time.","35":"At first, the employees at the nursery found it hard to allow the children to do whatever they wanted to do.","36":"On the first day of the project, a video shows that the children at the nursery did not know what to do in the {gap} because it contained no toys.","37":"The next day, they used tables, blankets and {gap} to build a den.","38":"According to Gisela Marti, once they had adapted to the new approach, they began to make up {gap} and do shows.","39":"They might have imagined they were in the {gap}, for example, or travelling on a train.","40":"All these activities taught them how to {gap}."},"mc":{"28":["the length of time children spend there","the number of arguments children have there","the lack of physical space for children’s play there","the amount of organisation children are exposed to there"],"29":["learn how to reduce it.","adjust their response to it.","explore what causes it.","agree when to avoid it."],"30":["They were impatient to get them back.","They had not expected to get them back.","They had lost interest in getting them back.","They had mixed feelings about getting them back."]},"headings":[],"people":["Gisela Marti","Gudrun Huber","Elke Schubert","Klaus’s father","Elsa Davies"]}</script>
 <script type="module">
 import {auth,roleFor,db} from '../../../../shared/firebase.js';
@@ -806,7 +891,7 @@ function qgroup(q){return q<=7?[1,7]:q<=14?[8,14]:q<=21?[15,21]:q<=27?[22,27]:[2
 function personSlot(q){
  const id=String(state.answers[q]||'').toUpperCase(),i=id.length===1?'ABCDE'.indexOf(id):-1;
  return '<div class="heading-slot '+(i>=0?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+
- (i>=0?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'"><b>'+id+'</b> · '+esc(DATA.people[i])+'</span>':'')+
+ (i>=0?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(DATA.people[i])+'</span>':'')+
  (i>=0&&!state.done&&!reviewRecord?'<button type="button" class="heading-clear" data-clear-heading="'+q+'" aria-label="Clear '+q+'">×</button>':'')+'</div>';
 }
 function applyPeopleReview(q,item){
@@ -886,7 +971,7 @@ function lifecycleFlow(){
 function peopleMatching(){
  const cards=DATA.people.map((name,i)=>{const id='ABCDE'[i],used=Object.values(state.answers).some(v=>v===id);return '<div class="heading-option '+(used?'used':'')+'" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(name)+'</div>';}).join('');
  const questions=Array.from({length:5},(_,i)=>{const q=i+31;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>';}).join('');
- return '<div class="people-matching"><h3>List of People</h3><div class="heading-bank">'+cards+'</div><div class="people-questions">'+questions+'</div></div>';
+ return '<div class="people-matching"><h3>List of People</h3><div class="heading-bank" data-person-bank="true" aria-label="Return a selected person here to clear the answer">'+cards+'</div><div class="people-questions">'+questions+'</div></div>';
 }
 function nurserySummary(){return '<div class="note-completion summary-notes"><h3>The ‘nursery without toys’ project</h3>'+
  '<p>On the first day of the project, a video shows that the children at the nursery did not know what to do in the '+gapHTML(36)+' because it contained no toys. The next day, they used tables, blankets and '+gapHTML(37)+' to build a den. The excitement of doing this changed their mood and resulted in a lot of noise and activity.</p>'+
@@ -1031,6 +1116,26 @@ document.addEventListener('selectionchange',()=>{
   });
 });
 window.addEventListener('resize',hideHighlightPopup);
+/* Keep bookmark aligned to the right edge of its question's visual line.
+   Absolute positioning preserves the inline passage text without introducing
+   artificial line breaks in tables, flow-charts, or summaries. */
+let gapBookmarkFrame=0;
+function placeGapBookmarks(){
+ if(reviewRecord)return;
+ for(const button of document.querySelectorAll('#right .note-answer .bookmark-btn')){
+  const marker=button.closest('.note-answer')?.querySelector('.qnum');
+  const line=button.closest('.flow-step p, .training-table td, .summary-notes p');
+  if(!marker||!line)continue;
+  const y=marker.getBoundingClientRect().top-line.getBoundingClientRect().top;
+  const top=Math.max(0,Math.round(y+(marker.getBoundingClientRect().height-button.offsetHeight)/2));
+  button.style.setProperty('--bookmark-line-top',top+'px');
+ }
+}
+function scheduleGapBookmarks(){
+ if(gapBookmarkFrame)return;
+ gapBookmarkFrame=requestAnimationFrame(()=>{gapBookmarkFrame=0;placeGapBookmarks();});
+}
+window.addEventListener('resize',scheduleGapBookmarks);
 function render(){
  hideHighlightPopup();
  let [sectionStart,sectionEnd]=rng(state.section);
@@ -1052,7 +1157,7 @@ function render(){
   out+='<div class="question mc-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(question)+'</p>'+bookmarkButton(q)+'</div>'+controls+'</div>';
  }
  $('right').innerHTML='<h2 class="question-title">'+(state.section<2?'Passage '+(pindex(state.section,activeQuestion)+1)+' · ':'')+'Questions '+start+'–'+end+'</h2>'+out;
- $('right').scrollTop=0;$('left').scrollTop=0;nav();repaintHighlights();if(reviewRecord)decorateReview();if(activeQuestion>=start&&activeQuestion<=end)activateQuestion(activeQuestion);
+ $('right').scrollTop=0;$('left').scrollTop=0;nav();repaintHighlights();if(reviewRecord)decorateReview();else scheduleGapBookmarks();if(activeQuestion>=start&&activeQuestion<=end)activateQuestion(activeQuestion);
 }
 function nav(){
   const count=Object.values(state.answers).filter(v=>String(v).trim()).length;
@@ -1088,38 +1193,69 @@ function assignHeading(q,id){
   render();nav();persist();
   requestAnimationFrame(()=>{const target=document.querySelector('[data-drop-q="'+q+'"]');if(target)target.scrollIntoView({block:'nearest'});});
 }
-let headingDragId=null;
-function clearHeading(q){if(!headingEditable())return;delete state.answers[q];render();nav();persist();}
+let headingDragId=null,headingDragFromQ=null;
+function resetPeopleDropFeedback(){
+ document.querySelectorAll('.drag-over,.person-bank-drop-over').forEach(el=>el.classList.remove('drag-over','person-bank-drop-over'));
+}
+function returnPersonToBank(q){
+ if(!headingEditable()||!Number.isInteger(q)||q<31||q>35||!state.answers[q])return;
+ delete state.answers[q];activeQuestion=q;render();nav();persist();
+}
 document.addEventListener('dragstart',e=>{
-  const source=e.target.closest('[data-drag-heading]');if(!source||!headingEditable())return;
-  headingDragId=source.dataset.dragHeading;
-  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',headingDragId);
+ const source=e.target.closest('[data-drag-heading]');if(!source||!headingEditable())return;
+ headingDragId=source.dataset.dragHeading;
+ headingDragFromQ=source.hasAttribute('data-drag-from-q')?Number(source.dataset.dragFromQ):null;
+ e.dataTransfer.effectAllowed='move';
+ e.dataTransfer.setData('text/plain',headingDragId);
+ if(headingDragFromQ!==null)e.dataTransfer.setData('application/x-reading-person-question',String(headingDragFromQ));
 });
-document.addEventListener('dragover',e=>{const slot=e.target.closest('[data-drop-q]');if(!slot||!headingEditable())return;e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over')});
-document.addEventListener('dragleave',e=>{const slot=e.target.closest('[data-drop-q]');if(slot&&!slot.contains(e.relatedTarget))slot.classList.remove('drag-over')});
+document.addEventListener('dragover',e=>{
+ if(!headingEditable())return;
+ const slot=e.target.closest('[data-drop-q]');
+ const bank=e.target.closest('[data-person-bank]');
+ if(slot){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
+ else if(bank&&headingDragFromQ!==null){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
+});
+document.addEventListener('dragleave',e=>{
+ const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
+ if(slot&&!slot.contains(e.relatedTarget))slot.classList.remove('drag-over');
+ if(bank&&!bank.contains(e.relatedTarget))bank.classList.remove('person-bank-drop-over');
+});
 document.addEventListener('drop',e=>{
-  const slot=e.target.closest('[data-drop-q]');if(!slot||!headingEditable())return;
-  e.preventDefault();const id=e.dataTransfer.getData('text/plain')||headingDragId;
-  headingDragId=null;assignHeading(Number(slot.dataset.dropQ),id);
+ if(!headingEditable())return;
+ const slot=e.target.closest('[data-drop-q]');
+ const bank=e.target.closest('[data-person-bank]');
+ if(!slot&&!bank)return;
+ if(bank&&headingDragFromQ===null)return;
+ e.preventDefault();
+ const fromQ=headingDragFromQ;
+ const id=e.dataTransfer.getData('text/plain')||headingDragId;
+ headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();
+ if(bank){returnPersonToBank(fromQ);return;}
+ assignHeading(Number(slot.dataset.dropQ),id);
 });
-document.addEventListener('dragend',()=>{headingDragId=null;document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'))});
+document.addEventListener('dragend',()=>{headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();});
 $('right').addEventListener('click',e=>{
-  const clear=e.target.closest('[data-clear-heading]');if(clear)clearHeading(Number(clear.dataset.clearHeading));
-  const heading=e.target.closest('.people-question');if(heading && reviewRecord){activeQuestion=Number(heading.id.slice(1));selectReviewEvidence(activeQuestion);nav();}
+ const clear=e.target.closest('[data-clear-heading]');if(clear)clearHeading(Number(clear.dataset.clearHeading));
+ const heading=e.target.closest('.people-question');if(heading && reviewRecord){activeQuestion=Number(heading.id.slice(1));selectReviewEvidence(activeQuestion);nav();}
 });
-// Touch/pen pointer fallback for dragging across panes without triggering scrolling.
+// On touch/pen, allow a placed card to be dropped onto the people bank too.
 let movingHeading=null;
 document.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'||!headingEditable())return;
-  const source=e.target.closest('[data-drag-heading]');if(!source)return;
-  movingHeading={id:source.dataset.dragHeading,pointerId:e.pointerId,source};
-  source.setPointerCapture?.(e.pointerId);
+ if(e.pointerType==='mouse'||!headingEditable())return;
+ const source=e.target.closest('[data-drag-heading]');if(!source)return;
+ movingHeading={id:source.dataset.dragHeading,fromQ:source.hasAttribute('data-drag-from-q')?Number(source.dataset.dragFromQ):null,pointerId:e.pointerId,source};
+ source.setPointerCapture?.(e.pointerId);
 });
 document.addEventListener('pointerup',e=>{
-  if(!movingHeading||e.pointerId!==movingHeading.pointerId)return;
-  const id=movingHeading.id;movingHeading=null;
-  const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-q]');
-  if(slot)assignHeading(Number(slot.dataset.dropQ),id);
+ if(!movingHeading||e.pointerId!==movingHeading.pointerId)return;
+ const dragged=movingHeading;movingHeading=null;
+ const target=document.elementFromPoint(e.clientX,e.clientY);
+ const slot=target?.closest('[data-drop-q]');
+ const bank=target?.closest('[data-person-bank]');
+ if(slot)assignHeading(Number(slot.dataset.dropQ),dragged.id);
+ else if(bank&&dragged.fromQ!==null)returnPersonToBank(dragged.fromQ);
+ resetPeopleDropFeedback();
 });
 $('right').addEventListener('input',e=>{let el=e.target.closest('[data-q]');if(!el)return;state.answers[Number(el.dataset.q)]=el.value;nav();persist()});
 $('workspace').addEventListener('click',e=>{
@@ -1208,6 +1344,6 @@ $('start').addEventListener('click',()=>{const selectedMode=document.querySelect
 });
 $('submit').addEventListener('click',async()=>{if(state.done&&!state.confirmed){state.done=false;await submitTest('retry')}else await submitTest('manual')});
 $('finish').addEventListener('click',()=>{if(examRunning())return;if(!state.done&&!confirm('Discard this attempt and start again? Unsubmitted answers will be lost.'))return;if(state.done&&!state.confirmed){alert('Confirm your submission in MY TEST HISTORY before resetting.');return;}clearInterval(timerHandle);sessionStorage.removeItem(STORE_KEY);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});window.location.reload()});
-let moving=false;const split=$('split');$('drag').addEventListener('pointerdown',e=>{moving=true;$('drag').setPointerCapture(e.pointerId)});$('drag').addEventListener('pointermove',e=>{if(!moving)return;const r=split.getBoundingClientRect(),pct=Math.max(22,Math.min(78,(e.clientX-r.left)/r.width*100));split.style.gridTemplateColumns='minmax(0,'+pct+'fr) 4px minmax(0,'+(100-pct)+'fr)'});$('drag').addEventListener('pointerup',()=>moving=false);$('drag').addEventListener('pointercancel',()=>moving=false);$('drag').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const w=$('left').getBoundingClientRect().width/split.getBoundingClientRect().width*100,pct=Math.max(22,Math.min(78,w+(e.key==='ArrowRight'?3:-3)));split.style.gridTemplateColumns='minmax(0,'+pct+'fr) 4px minmax(0,'+(100-pct)+'fr)'});
+let moving=false;const split=$('split');$('drag').addEventListener('pointerdown',e=>{moving=true;$('drag').setPointerCapture(e.pointerId)});$('drag').addEventListener('pointermove',e=>{if(!moving)return;const r=split.getBoundingClientRect(),pct=Math.max(22,Math.min(78,(e.clientX-r.left)/r.width*100));split.style.gridTemplateColumns='minmax(0,'+pct+'fr) 4px minmax(0,'+(100-pct)+'fr)';scheduleGapBookmarks()});$('drag').addEventListener('pointerup',()=>moving=false);$('drag').addEventListener('pointercancel',()=>moving=false);$('drag').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const w=$('left').getBoundingClientRect().width/split.getBoundingClientRect().width*100,pct=Math.max(22,Math.min(78,w+(e.key==='ArrowRight'?3:-3)));split.style.gridTemplateColumns='minmax(0,'+pct+'fr) 4px minmax(0,'+(100-pct)+'fr)';scheduleGapBookmarks()});
 
 </script></body></html>
