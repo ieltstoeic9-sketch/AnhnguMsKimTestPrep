@@ -407,6 +407,7 @@ body.review-active #right .question:has(.review-gap-wrap) .review-feedback{displ
 .people-matching{display:grid;grid-template-columns:minmax(145px,38%) minmax(0,1fr);align-items:start;gap:12px}
 .people-matching>h3{grid-column:1/-1;margin:6px 0}
 .people-matching>.heading-bank{grid-column:1;display:flex;flex-direction:column;gap:6px;position:sticky;top:3px;max-height:75vh;overflow-y:auto;padding:2px}
+.heading-bank-empty{border:1px dashed #9db3c8;border-radius:8px;padding:10px 12px;background:#f7fbff;color:#5b7085;font-size:14px}
 .people-matching>.people-questions{grid-column:2;margin-top:0;min-width:0}
 .people-matching .people-question{padding:10px 0}
 .people-matching .people-question .heading-slot{margin:6px 0 0 0;min-width:0;max-width:100%}
@@ -497,6 +498,63 @@ body.review-active .nav-footer-band .question-nav{width:100%;flex:1 1 auto}
   #workspace:fullscreen .nav-footer-band .footer{flex:0 0 auto;flex-direction:row;justify-content:space-between}
   .nav-footer-band .footer button{width:calc(50% - 3px);min-height:30px!important}
 }
+
+/* V6 — smaller action column; keep original Section 1/2/3 navigation intact. */
+body.reading-active .nav-footer-band .footer,
+#workspace:fullscreen .nav-footer-band .footer{
+  flex:0 0 112px!important;
+  min-width:0!important;
+  gap:5px!important;
+  padding:0!important;
+}
+.nav-footer-band .footer button{
+  font-size:10px!important;
+  line-height:1.2!important;
+  min-height:32px!important;
+  padding:5px 3px!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+}
+@media(max-width:850px){
+  body.reading-active .nav-footer-band .footer,
+  #workspace:fullscreen .nav-footer-band .footer{flex-basis:104px!important}
+  .nav-footer-band .footer button{font-size:9px!important;min-height:32px!important}
+}
+@media(max-width:490px){
+  body.reading-active .nav-footer-band .footer,
+  #workspace:fullscreen .nav-footer-band .footer{
+    flex:0 0 auto!important;
+    flex-direction:row!important;
+  }
+  .nav-footer-band .footer button{width:calc(50% - 3px)!important}
+}
+/* V6 — bookmarks at the end of the question line, shown only on hover,
+   keyboard focus or when flagged. Never show all icons at rest. */
+#right .note-completion .note-answer .bookmark-btn{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none;
+}
+#right .note-completion .note-answer .bookmark-btn.on,
+#right .note-completion .note-answer .bookmark-btn:focus-visible,
+#right .note-completion .note-answer:focus-within .bookmark-btn,
+#right .note-completion .flow-step p:focus-within .bookmark-btn,
+#right .note-completion .training-table td:focus-within .bookmark-btn,
+#right .note-completion .summary-notes p:focus-within .bookmark-btn{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto;
+}
+@media(hover:hover) and (pointer:fine){
+  #right .note-completion .flow-step p:hover .bookmark-btn,
+  #right .note-completion .training-table td:hover .bookmark-btn,
+  #right .note-completion .summary-notes p:hover .bookmark-btn{
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto;
+  }
+}
+
 </style></head><body>
 <header class="bar"><div class="brand">ANH NGỮ MS. KIM<small>Key to IELTS Mastery</small></div><div class="crumb"><a href="../">← Test 2 skills</a> · General Training · Reading</div></header>
 <main><section id="intro" class="intro"><h1>IELTS General Training Reading</h1><p class="sub">No. 20 · Test 2 · 40 questions · 3 sections</p><h2>Choose your test mode</h2><div class="choice"><label><input type="radio" name="mode" value="practice"> <b>Practice Mode</b><div class="sub">Unlimited time · No countdown</div></label><label><input type="radio" name="mode" value="exam"> <b>Exam Mode</b><div class="sub">60-minute countdown</div></label></div><p id="authStatus" class="meta">Checking your sign-in…</p><button id="start" disabled>START TEST ▶</button><button id="resume" class="secondary resume-control hidden" type="button">RESUME PREVIOUS TEST</button><p id="resumeInfo" class="meta hidden"></p></section>
@@ -969,9 +1027,11 @@ function lifecycleFlow(){
  flowStep('Stage 5 Maturity',['To maintain growth rates, it may be necessary for the company to have a different '+gapHTML(27)+'.','Another possibility is to sell the business.'])+'</div>';
 }
 function peopleMatching(){
- const cards=DATA.people.map((name,i)=>{const id='ABCDE'[i],used=Object.values(state.answers).some(v=>v===id);return '<div class="heading-option '+(used?'used':'')+'" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(name)+'</div>';}).join('');
+ const qs=DATA.questions;
+ const cards=DATA.people.map((name,i)=>{const id='ABCDE'[i],used=Object.values(state.answers).some(v=>v===id);if(used)return '';return '<div class="heading-option" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(name)+'</div>';}).join('');
+ const bankEmpty=cards.trim()===''?'<div class="heading-bank-empty">All names are currently in use. Drag a placed answer back here to return it.</div>':'';
  const questions=Array.from({length:5},(_,i)=>{const q=i+31;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>';}).join('');
- return '<div class="people-matching"><h3>List of People</h3><div class="heading-bank" data-person-bank="true" aria-label="Return a selected person here to clear the answer">'+cards+'</div><div class="people-questions">'+questions+'</div></div>';
+ return '<div class="people-matching"><h3>List of People</h3><div class="heading-bank" data-person-bank="true" aria-label="Return a selected person here to clear the answer">'+cards+bankEmpty+'</div><div class="people-questions">'+questions+'</div></div>';
 }
 function nurserySummary(){return '<div class="note-completion summary-notes"><h3>The ‘nursery without toys’ project</h3>'+
  '<p>On the first day of the project, a video shows that the children at the nursery did not know what to do in the '+gapHTML(36)+' because it contained no toys. The next day, they used tables, blankets and '+gapHTML(37)+' to build a den. The excitement of doing this changed their mood and resulted in a lot of noise and activity.</p>'+
