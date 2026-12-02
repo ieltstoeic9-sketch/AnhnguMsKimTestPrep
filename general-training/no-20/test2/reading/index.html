@@ -1500,6 +1500,8 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&!state.started&&!
 $('start').addEventListener('click',()=>{const selectedMode=document.querySelector('input[name="mode"]:checked');if(REVIEW_ATTEMPT_ID||state.started||!authUser||!selectedMode)return;
   if(pendingSession&&!confirm('Start a new test? Your previous unfinished session will be discarded.'))return;
   pendingSession=null;activeQuestion=1;state.section=0;state.highlights={};state.started=true;state.startedAt=Date.now();state.mode=selectedMode.value;state.deadline=state.mode==='exam'?state.startedAt+3600000:null;
+  // V15: New Exam attempts must activate the same page layout as resumed attempts.
+  if(state.mode==='exam')document.body.classList.add('reading-active');
   $('intro').classList.add('hidden');$('workspace').style.display='block';if(!state.done)$('notice').textContent='';persist();render();clock();timerHandle=setInterval(clock,500);requestExamFullscreen();
 });
 $('submit').addEventListener('click',async()=>{if(state.done&&!state.confirmed){state.done=false;await submitTest('retry')}else await submitTest('manual')});
