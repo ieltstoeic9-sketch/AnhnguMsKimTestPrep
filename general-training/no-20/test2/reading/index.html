@@ -614,6 +614,25 @@ body.reading-active:not(.review-active) #workspace:fullscreen .nav-footer-band {
   }
 }
 
+
+/* V14 — fix navigator squeezed to 0px in NORMAL and EXAM fullscreen layouts.
+   The old width:0 + flex:0 0 auto combination collapses the grid when the
+   browser is not in fullscreen. Preserve the approved compact action column. */
+body.reading-active:not(.review-active) .nav-footer-band > .question-nav {
+  display:grid!important;
+  visibility:visible!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+body.reading-active:not(.review-active) .nav-footer-band {
+  width:100%;
+  min-width:0;
+}
 </style></head><body>
 <header class="bar"><div class="brand">ANH NGỮ MS. KIM<small>Key to IELTS Mastery</small></div><div class="crumb"><a href="../">← Test 2 skills</a> · General Training · Reading</div></header>
 <main><section id="intro" class="intro"><h1>IELTS General Training Reading</h1><p class="sub">No. 20 · Test 2 · 40 questions · 3 sections</p><h2>Choose your test mode</h2><div class="choice"><label><input type="radio" name="mode" value="practice"> <b>Practice Mode</b><div class="sub">Unlimited time · No countdown</div></label><label><input type="radio" name="mode" value="exam"> <b>Exam Mode</b><div class="sub">60-minute countdown</div></label></div><p id="authStatus" class="meta">Checking your sign-in…</p><button id="start" disabled>START TEST ▶</button><button id="resume" class="secondary resume-control hidden" type="button">RESUME PREVIOUS TEST</button><p id="resumeInfo" class="meta hidden"></p></section>
