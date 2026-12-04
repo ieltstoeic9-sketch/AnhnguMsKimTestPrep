@@ -1,0 +1,16 @@
+/* Anh ngu Ms. Kim — shared IELTS selection-page header.
+   Scoped to .mskim-ielts-header; never alter existing quiz, login or page-card styles. */
+.mskim-ielts-header{position:relative;z-index:20;background:#fff;border-bottom:1px solid #dce4ef;font-family:Arial,'Segoe UI',sans-serif;color:#173858;width:100%}
+.mskim-ielts-header *{box-sizing:border-box}
+.mskim-ielts-inner{max-width:1520px;margin:auto;padding:8px clamp(12px,3vw,36px) 7px}
+.mskim-ielts-brandline{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px}
+.mskim-ielts-brand{display:inline-flex;align-items:center;gap:7px;text-decoration:none;min-width:0;max-width:100%}
+.mskim-ielts-brand img.mskim-symbol{height:49px;max-width:56px;width:auto;object-fit:contain;flex:none}
+.mskim-ielts-brand img.mskim-wordmark{width:clamp(165px,23vw,330px);height:48px;max-width:calc(100vw - 105px);object-fit:contain;object-position:left center}
+.mskim-ielts-menu{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;padding-top:7px;margin-top:5px;border-top:1px solid #e8edf4}
+.mskim-ielts-menu a,.mskim-ielts-menu span{font-family:inherit;font-size:12px;font-weight:700;line-height:1.35;display:inline-flex;align-items:center;gap:5px;min-height:29px;padding:5px 8px;border-radius:7px;color:#173858;text-decoration:none;white-space:normal}
+.mskim-ielts-menu a:hover,.mskim-ielts-menu a:focus-visible{background:#edf3f9;color:#bd2440;outline:2px solid #cdddeb;outline-offset:1px}
+.mskim-ielts-menu a[aria-current=page]{color:#b92037;background:#fdf1f4}
+.mskim-ielts-menu .mskim-pending{color:#64748b;cursor:default}
+.mskim-ielts-menu svg{width:15px;height:15px;flex:none}
+@media(max-width:640px){.mskim-ielts-inner{padding:6px 10px}.mskim-ielts-brand img.mskim-symbol{height:38px}.mskim-ielts-brand img.mskim-wordmark{height:39px;width:min(54vw,255px)}.mskim-ielts-menu{gap:2px}.mskim-ielts-menu a,.mskim-ielts-menu span{font-size:11px;padding:5px 6px}}
