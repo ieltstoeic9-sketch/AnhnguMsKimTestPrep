@@ -796,7 +796,7 @@ body.reading-active:not(.review-active) .topline #timer{font-size:18px!important
 #right .academic-question-group>.note-completion{margin-top:8px}
 #right .academic-question-group>.answer-bank-matching{margin-top:8px}
 
-/* Academic V4: each question type is a distinct block with its own original directions. */
+/* Academic V5: each numbered question group retains its original directions, without a question-type label. */
 #right .academic-question-group{margin:0 0 24px;padding:0 0 16px;border-bottom:2px solid #cbd8e6}
 #right .academic-question-group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
 #right .academic-group-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border-left:3px solid #173858;border-radius:3px;background:#eaf1f8;color:#173858}
@@ -1252,7 +1252,7 @@ const ACADEMIC_GROUP_INSTRUCTIONS={
 function groupInstructions(first){
  const g=ACADEMIC_GROUP_INSTRUCTIONS[first];
  if(!g)return '';
- return '<div class="academic-group-heading"><strong>Questions '+first+'–'+g.end+'</strong><span>'+esc(g.type)+'</span></div>'+ 
+ return '<div class="academic-group-heading"><strong>Questions '+first+'–'+g.end+'</strong></div>'+ 
   '<div class="academic-group-directions">'+g.lines.map(line=>'<p>'+line+'</p>').join('')+'</div>';
 }
 
