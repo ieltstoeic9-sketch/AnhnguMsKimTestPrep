@@ -788,6 +788,25 @@ body.reading-active:not(.review-active) .topline #timer{font-size:18px!important
  body.reading-active:not(.review-active) .nav-footer-band .footer button{width:100%!important;font-size:9px!important}
 }
 
+
+/* Academic V3: show ALL question groups of the selected passage in a single continuous right pane. */
+#right .academic-question-group{display:block;margin:0 0 18px;padding:0 0 8px;border-bottom:1px solid #dce4eb}
+#right .academic-question-group:last-child{border-bottom:0;margin-bottom:0}
+#right .academic-question-group>.hint{margin:9px 0 14px}
+#right .academic-question-group>.note-completion{margin-top:8px}
+#right .academic-question-group>.answer-bank-matching{margin-top:8px}
+
+/* Academic V4: each question type is a distinct block with its own original directions. */
+#right .academic-question-group{margin:0 0 24px;padding:0 0 16px;border-bottom:2px solid #cbd8e6}
+#right .academic-question-group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+#right .academic-group-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border-left:3px solid #173858;border-radius:3px;background:#eaf1f8;color:#173858}
+#right .academic-group-heading strong{font-weight:850;font-size:16px}
+#right .academic-group-heading span{font-size:14px;font-weight:700}
+#right .academic-group-directions{margin:0 0 13px;padding:0 3px 2px;color:#243747;font-size:16px;line-height:1.57}
+#right .academic-group-directions p{margin:3px 0 7px}
+#right .academic-group-directions b{font-weight:850;color:#173858}
+#right .academic-group-directions i{font-weight:600}
+@media(max-width:720px){#right .academic-group-directions{font-size:14px}#right .academic-group-heading strong{font-size:14px}#right .academic-group-heading span{font-size:12px}}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1199,16 +1218,44 @@ function passage(){
  const paras=info.paragraphs.map((text,i)=>'<p data-highlight-target="s'+state.section+'-passage-'+i+'">'+(info.labels?'<b>'+esc(info.labels[i])+'.</b> ':'')+esc(text)+'</p>').join('');
  $('left').innerHTML='<section class="passage-section"><h2>'+esc(info.title)+'</h2>'+(info.subtitle?'<p class="sub" style="text-align:center;font-style:italic">'+esc(info.subtitle)+'</p>':'')+paras+'</section>';
 }
-function guide(q){
- if(q<=6)return 'Questions 1–6 · Do the following statements agree with the information? TRUE / FALSE / NOT GIVEN.';
- if(q<=13)return 'Questions 7–13 · Complete the notes. Choose ONE WORD AND/OR A NUMBER from the passage for each answer.';
- if(q<=18)return 'Questions 14–18 · Which section A–G contains the following information? You may use any letter more than once.';
- if(q<=23)return 'Questions 19–23 · Match each statement with A. Matt Elliot, B. Karen Russell or C. Peter Bourne. You may use any letter more than once.';
- if(q<=26)return 'Questions 24–26 · Complete the summary. Choose ONE WORD ONLY from the passage for each answer.';
- if(q<=30)return 'Questions 27–30 · Choose the correct letter A, B, C or D.';
- if(q<=35)return 'Questions 31–35 · Complete each sentence with the correct ending, A–G.';
- return 'Questions 36–40 · Do the following statements agree with the claims of the writer? YES / NO / NOT GIVEN.';
+const ACADEMIC_GROUP_INSTRUCTIONS={
+  1:{end:6,type:'TRUE / FALSE / NOT GIVEN',lines:[
+    'Do the following statements agree with the information given in Reading Passage 1?',
+    'In boxes 1–6 on your answer sheet, write:',
+    '<b>TRUE</b> — if the statement agrees with the information',
+    '<b>FALSE</b> — if the statement contradicts the information',
+    '<b>NOT GIVEN</b> — if there is no information on this']},
+  7:{end:13,type:'Note Completion',lines:[
+    'Complete the notes below.',
+    'Choose <b>ONE WORD AND/OR A NUMBER</b> from the passage for each answer.']},
+  14:{end:18,type:'Matching Information',lines:[
+    'Reading Passage 2 has seven sections, A–G.',
+    'Which section contains the following information?',
+    '<i>NB You may use any letter more than once.</i>']},
+  19:{end:23,type:'Matching People',lines:[
+    'Look at the following statements (Questions 19–23) and the list of people below.',
+    'Match each statement with the correct person, A, B or C.',
+    '<i>NB You may use any letter more than once.</i>']},
+  24:{end:26,type:'Summary Completion',lines:[
+    'Complete the summary below.',
+    'Choose <b>ONE WORD ONLY</b> from the passage for each answer.']},
+  27:{end:30,type:'Multiple Choice',lines:[
+    'Choose the correct letter, A, B, C or D.']},
+  31:{end:35,type:'Matching Sentence Endings',lines:[
+    'Complete each sentence with the correct ending, A–G, below.']},
+  36:{end:40,type:'YES / NO / NOT GIVEN',lines:[
+    'Do the following statements agree with the claims of the writer in Reading Passage 3?',
+    '<b>YES</b> — if the statement agrees with the claims of the writer',
+    '<b>NO</b> — if the statement contradicts the claims of the writer',
+    '<b>NOT GIVEN</b> — if it is impossible to say what the writer thinks about this']}
+};
+function groupInstructions(first){
+ const g=ACADEMIC_GROUP_INSTRUCTIONS[first];
+ if(!g)return '';
+ return '<div class="academic-group-heading"><strong>Questions '+first+'–'+g.end+'</strong><span>'+esc(g.type)+'</span></div>'+ 
+  '<div class="academic-group-directions">'+g.lines.map(line=>'<p>'+line+'</p>').join('')+'</div>';
 }
+
 const bookmarkSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z" stroke-linejoin="round"/></svg>';
 function bookmarkButton(q){
   if(reviewRecord)return '';
@@ -1457,21 +1504,30 @@ function render(){
  document.body.classList.toggle('mode-practice',state.mode==='practice');
  document.body.classList.toggle('mode-exam',state.mode==='exam');
  hideHighlightPopup();
- let [a,b]=rng(state.section);if(!Number.isInteger(activeQuestion)||activeQuestion<a||activeQuestion>b)activeQuestion=a;
- let [start,end]=qgroup(activeQuestion);
+ const [first,last]=rng(state.section);
+ if(!Number.isInteger(activeQuestion)||activeQuestion<first||activeQuestion>last)activeQuestion=first;
  $('which').textContent='PASSAGE '+(state.section+1);
  if(!reviewRecord)$('finish').classList.toggle('hidden',state.mode==='exam'&&!state.done);
- passage();let out='<div class="hint">'+esc(guide(start))+'</div>';
- if(start===1){for(let q=1;q<=6;q++)out+=tfngQuestion(q);}
- else if(start===7){out+=acNotes();}
- else if(start===14){out+=reviewMatrix(14,18);}
- else if(start===19){out+=acBankMatching(19,23);}
- else if(start===24){out+=acSummary();}
- else if(start===27){for(let q=27;q<=30;q++)out+=test4MC(q);}
- else if(start===31){out+=acBankMatching(31,35);}
- else if(start===36){for(let q=36;q<=40;q++)out+=tfngQuestion(q);}
- $('right').innerHTML='<h2 class="question-title">Passage '+(state.section+1)+' · Questions '+start+'–'+end+'</h2>'+out;
- $('right').scrollTop=0;$('left').scrollTop=0;nav();repaintHighlights();if(reviewRecord)decorateReview();else scheduleGapBookmarks();activateQuestion(activeQuestion);
+ passage();
+ // Academic: display EVERY question group in the current passage continuously.
+ // Only the selected passage changes; clicking Q numbers scrolls within this pane.
+ const groups=state.section===0?[[1,6],[7,13]]:state.section===1?[[14,18],[19,23],[24,26]]:[[27,30],[31,35],[36,40]];
+ const pieces=[];
+ for(const [start,end] of groups){
+   let html=groupInstructions(start);
+   if(start===1){for(let q=1;q<=6;q++)html+=tfngQuestion(q);}
+   else if(start===7)html+=acNotes();
+   else if(start===14)html+=reviewMatrix(14,18);
+   else if(start===19)html+=acBankMatching(19,23);
+   else if(start===24)html+=acSummary();
+   else if(start===27){for(let q=27;q<=30;q++)html+=test4MC(q);}
+   else if(start===31)html+=acBankMatching(31,35);
+   else if(start===36){for(let q=36;q<=40;q++)html+=tfngQuestion(q);}
+   pieces.push('<section class="academic-question-group" aria-label="Questions '+start+' to '+end+'">'+html+'</section>');
+ }
+ $('right').innerHTML='<h2 class="question-title">Passage '+(state.section+1)+' · Questions '+first+'–'+last+'</h2>'+pieces.join('');
+ $('right').scrollTop=0;$('left').scrollTop=0;
+ nav();repaintHighlights();if(reviewRecord)decorateReview();else scheduleGapBookmarks();activateQuestion(activeQuestion);
 }
 function nav(){
  const count=Object.values(state.answers).filter(v=>String(v).trim()).length;
@@ -1584,10 +1640,10 @@ $('numbers').addEventListener('click',e=>{
   }
   const b=e.target.closest('[data-jump]');if(!b)return;
   const q=Number(b.dataset.jump),section=q<=13?0:q<=26?1:2;
-  const currentGroup=qgroup(activeQuestion||rng(state.section)[0]).join('-');
-  const newGroup=qgroup(q).join('-');
+  const passageChanged=section!==state.section;
   activeQuestion=q;
-  if(section!==state.section||currentGroup!==newGroup){state.section=section;render();}
+  // Keep all groups in the same passage mounted; never hide other questions.
+  if(passageChanged){state.section=section;render();}
   activateQuestion(q);nav();persist();
   requestAnimationFrame(()=>{
     const target=$('q'+q),pane=$('right');
