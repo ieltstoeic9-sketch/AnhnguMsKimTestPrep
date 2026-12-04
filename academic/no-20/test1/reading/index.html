@@ -736,6 +736,58 @@ body:not(.review-active) #right .mc-question .answers label:has(input:checked){b
 body.review-active #right .note-completion .note-line .bookmark-btn{display:none!important}
 @container (max-width:470px){#right .answer-bank-matching{grid-template-columns:minmax(0,1fr)}#right .answer-bank-matching>.heading-bank,#right .answer-bank-matching>.matching-questions{grid-column:1}}
 @media(max-width:650px){.site-header .slogan{display:none}.site-header .mskim-wordmark{height:34px}.site-header .full-menu{font-size:11px}.site-header .full-menu span{display:none}.site-header .mskim-symbol{height:34px;width:34px}}
+
+/* V2: compact all-40 question navigator, no reserved blank area. */
+body.reading-active:not(.review-active) .nav-footer-band,
+body.reading-active:not(.review-active) #workspace:fullscreen .nav-footer-band{
+  height:auto!important; min-height:0!important; max-height:none!important;
+  flex:0 0 auto!important; align-items:center!important; gap:6px!important;
+}
+body.reading-active:not(.review-active) .nav-footer-band>.question-nav,
+body.reading-active:not(.review-active) #workspace:fullscreen .nav-footer-band>.question-nav{
+  flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;align-items:start!important;
+  padding:4px 6px!important;margin:0!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+body.reading-active:not(.review-active) .nav-part{padding:0 6px!important;min-width:0!important}
+body.reading-active:not(.review-active) .nav-part-title{
+  font-size:12px!important;line-height:1.15!important;margin:0 0 3px!important;
+  padding:2px 4px!important;min-height:23px!important;border:1px solid #cbd8e7!important;
+  border-radius:4px!important;text-align:left!important;
+}
+body.reading-active:not(.review-active) .nav-passage-layout{margin:0!important}
+body.reading-active:not(.review-active) .nav-passage-group{margin:0!important}
+body.reading-active:not(.review-active) .nav-part-buttons{display:flex!important;gap:2px!important;flex-wrap:wrap!important;margin:0!important}
+body.reading-active:not(.review-active) .question-nav .nav-part-buttons button{
+  height:23px!important;min-width:24px!important;padding:1px 3px!important;
+  font-size:11px!important;line-height:1!important;
+}
+body.reading-active:not(.review-active) .nav-footer-band>.footer,
+body.reading-active:not(.review-active) #workspace:fullscreen .nav-footer-band>.footer{
+  flex:0 0 92px!important;width:92px!important;align-self:center!important;
+  gap:4px!important;justify-content:center!important;
+}
+body.reading-active:not(.review-active) .nav-footer-band .footer button{min-height:29px!important;padding:3px!important;font-size:10px!important}
+/* During an active test, show timer only (Review controls remain available after submit). */
+body.reading-active:not(.review-active) .topline{min-height:28px!important;padding:2px 9px!important;justify-content:flex-end!important}
+body.reading-active:not(.review-active) .topline #which,
+body.reading-active:not(.review-active) .topline #progress{display:none!important}
+body.reading-active:not(.review-active) .topline #timer{font-size:18px!important;line-height:1.15!important}
+@media(max-width:850px){
+ body.reading-active:not(.review-active) .nav-part{padding:0 3px!important}
+ body.reading-active:not(.review-active) .question-nav .nav-part-buttons button{min-width:22px!important}
+}
+@media(max-width:520px){
+ body.reading-active:not(.review-active) .nav-footer-band{flex-direction:row!important;align-items:stretch!important}
+ body.reading-active:not(.review-active) .nav-footer-band>.question-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-height:none!important}
+ body.reading-active:not(.review-active) .nav-part-title{font-size:10px!important}
+ body.reading-active:not(.review-active) .question-nav .nav-part-buttons button{min-width:20px!important;height:22px!important;font-size:10px!important}
+ body.reading-active:not(.review-active) .nav-footer-band>.footer{flex:0 0 56px!important;width:56px!important;flex-direction:column!important}
+ body.reading-active:not(.review-active) .nav-footer-band .footer button{width:100%!important;font-size:9px!important}
+}
+
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1568,7 +1620,7 @@ document.addEventListener('fullscreenchange',()=>{
 
 function clock(){
  if(!state.started||state.done)return;
- if(state.mode==='practice'){$('timer').textContent='∞ Practice';return}
+ if(state.mode==='practice'){$('timer').textContent='∞';return}
  const sec=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('timer').classList.toggle('warning',sec<=300);
  if(sec===0)submitTest('timeout');
 }
