@@ -854,6 +854,20 @@ body.review-active #right .review-selected .review-jump-evidence{background:#d2e
 #right .two-letter-group .review-feedback{margin-top:7px}
 #right .two-letter-group .review-option-correct{background:#e3f1ff!important;border-color:#315f88!important}
 #right .two-letter-group .review-option-wrong{background:#fdecee!important;border-color:#c92e35!important}
+
+/* Approved Reading Test 2 adjustments · 2026-12-06 */
+body.reading-active:not(.review-active) #which,
+body.reading-active:not(.review-active) #right > .question-title{display:none!important}
+/* Review: the whole question is clickable; no extra jump button or location messages. */
+body.review-active #right :is(.question,.two-letter-group,.matching-matrix tr,.summary-blank,.note-answer,.two-letter-stem){cursor:pointer}
+body.review-active #right .two-letter-group .two-letter-options,
+body.review-active #right .two-letter-group .two-letter-options label{cursor:pointer}
+body.review-active #right .review-jump-evidence,
+body.review-active #right .review-location-hint{display:none!important}
+/* Only the supporting quote/sentence, never the containing paragraph, is shaded. */
+body.review-active #left .passage-section p.evidence-highlight{background:transparent!important;box-shadow:none!important;padding:0!important;outline:0!important}
+body.review-active #left .evidence-highlight-span{background:#e3f1ff!important;color:#173858;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:3px;scroll-margin-top:55px}
+body.review-active #left .evidence-highlight-span .evidence-keyword{color:#c92e35!important;font-weight:850!important;background:transparent!important}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -987,7 +1001,7 @@ function showSavedReviewRecord(record,attemptId){
   $('reviewQuickScore').textContent='Score '+String(record.score??'—')+'/40 · Band '+$('resultBand').textContent;
   const hasAnswers=record.answers.some(item=>typeof item.correctAnswer==='string'&&item.correctAnswer.trim());
   const hasEvidence=record.answers.some(item=>typeof item.evidence==='string'&&item.evidence.trim());
-  $('notice').textContent='✓ Saved Reading attempt · Correct / Incorrect shown below. '+(hasAnswers?'Official answers available. ':'Official answers were not stored with this attempt. ')+(hasEvidence?'Click any question or “Xem dẫn chứng trong Passage” to jump directly to the exact blue-highlighted quote on the left.':'Detailed evidence is not yet stored by the server.');
+  $('notice').textContent='✓ Saved Reading attempt · Correct / Incorrect shown below. '+(hasAnswers?'Official answers available. ':'Official answers were not stored with this attempt. ')+(hasEvidence?'Click a question to locate the supporting evidence in the reading passage.':'Detailed evidence is not yet stored by the server.');
   render();
   if(!REVIEW_ATTEMPT_ID)persist();
 }
@@ -1083,6 +1097,118 @@ function findEvidenceParagraph(item){
   }
   return bestScore>=Math.min(2,words.length)?best:null;
 }
+/* Preserve offsets through case/punctuation normalization so highlights remain precise
+   even if evidence quotes contain curly punctuation or extra spaces. */
+function evidenceNormalizedWithOffsets(raw){
+  let value='',begins=[],ends=[];
+  const convert=c=>c.normalize('NFKC').toLowerCase()
+    .replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"')
+    .replace(/[\u2013\u2014]/g,'-');
+  for(let i=0;i<raw.length;){
+    const cp=String.fromCodePoint(raw.codePointAt(i));const end=i+cp.length;
+    let out=convert(cp);
+    if(/\s/.test(out))out=' ';
+    for(const c of out){
+      if(c===' '&&value.endsWith(' ')){ends[ends.length-1]=end;continue;}
+      value+=c;begins.push(i);ends.push(end);
+    }
+    i=end;
+  }
+  return {value,begins,ends};
+}
+function evidenceTextRange(paragraph,start,end){
+  const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT),nodes=[];
+  let total=0;
+  while(walker.nextNode()){const n=walker.currentNode;nodes.push({node:n,start:total,end:total+n.nodeValue.length});total+=n.nodeValue.length;}
+  const s=nodes.find(n=>start>=n.start&&start<n.end),e=nodes.find(n=>end>n.start&&end<=n.end);
+  if(!s||!e||end<=start)return null;
+  const range=document.createRange();range.setStart(s.node,start-s.start);range.setEnd(e.node,end-e.start);
+  return range;
+}
+function evidenceSentences(text){
+  const result=[];let begin=0;
+  const boundary=/(?:[.!?](?=\s|$)|;(?=\s))/g;
+  let m;
+  while((m=boundary.exec(text))){
+    const end=m.index+m[0].length;
+    if(text.slice(begin,end).trim())result.push({start:begin,end,text:text.slice(begin,end)});
+    begin=end;
+  }
+  if(text.slice(begin).trim())result.push({start:begin,end:text.length,text:text.slice(begin)});
+  return result;
+}
+function markPreciseEvidence(paragraph,item){
+  if(!paragraph)return [];
+  const raw=paragraph.textContent,canon=evidenceNormalizedWithOffsets(raw);
+  const fullQuote=String(item.evidence||'').trim();
+  const ranges=[];
+  const lookup=text=>{
+    const needle=evidenceNormalizedWithOffsets(text).value.trim();
+    if(needle.length<8)return false;
+    const idx=canon.value.indexOf(needle);
+    if(idx<0)return false;
+    ranges.push({start:canon.begins[idx],end:canon.ends[idx+needle.length-1]});
+    return true;
+  };
+  // First: exact verified quote, or separate non-contiguous excerpts when quoted.
+  if(!lookup(fullQuote)){
+    const excerpts=fullQuote.split(/(?:\.{3}|…|\n+|\s+\[\.\.\.\]\s+)/)
+      .map(x=>x.trim()).filter(x=>x.length>=15);
+    for(const excerpt of excerpts)lookup(excerpt);
+    // Next: most informative exact phrase(s) from the server-provided Evidence.
+    if(!ranges.length){
+      const sentences=evidenceSentences(fullQuote).map(x=>x.text.trim()).filter(x=>x.length>=20);
+      for(const sentence of sentences){if(lookup(sentence))continue;
+        const words=sentence.split(/\s+/).filter(Boolean);
+        for(let width=Math.min(15,words.length);width>=5;--width){
+          let found=false;
+          for(let i=0;i+width<=words.length;i++){if(lookup(words.slice(i,i+width).join(' '))){found=true;break;}}
+          if(found)break;
+        }
+      }
+    }
+  }
+  // Fallback: shortest full sentence containing the strongest keyword evidence.
+  if(!ranges.length){
+    const terms=evidenceKeywords(item).map(x=>x.toLowerCase().trim()).filter(x=>x.length>=3);
+    let best=null,score=0;
+    for(const sentence of evidenceSentences(raw)){
+      const lower=sentence.text.toLowerCase();
+      const hits=terms.reduce((n,w)=>n+(lower.includes(w)?1:0),0);
+      if(hits>score){score=hits;best=sentence;}
+    }
+    if(best&&score>0)ranges.push({start:best.start,end:best.end});
+  }
+  // Last fallback: brief quotation-word match; never shade the full paragraph.
+  if(!ranges.length){
+    const words=fullQuote.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=7);
+    const sentences=evidenceSentences(raw);
+    let best=null,score=0;
+    for(const sentence of sentences){
+      const lower=sentence.text.toLowerCase();
+      const hits=words.reduce((n,w)=>n+(lower.includes(w)?1:0),0);
+      if(hits>score){score=hits;best=sentence;}
+    }
+    if(best&&score>=Math.min(2,words.length))ranges.push({start:best.start,end:best.end});
+  }
+  if(!ranges.length)return [];
+  ranges.sort((a,b)=>a.start-b.start);
+  const merged=[];
+  for(const r of ranges){
+    if(merged.length&&r.start<=merged[merged.length-1].end)merged[merged.length-1].end=Math.max(merged[merged.length-1].end,r.end);
+    else merged.push({...r});
+  }
+  const spans=[];
+  // Wrap from back to front to avoid changing text offsets of earlier regions.
+  for(const r of merged.reverse()){
+    const range=evidenceTextRange(paragraph,r.start,r.end);
+    if(!range)continue;
+    const span=document.createElement('span');span.className='evidence-highlight-span';
+    const excerpt=range.extractContents();span.append(excerpt);range.insertNode(span);
+    spans.push(span);
+  }
+  return spans.reverse();
+}
 function selectReviewEvidence(q){
   if(!reviewRecord)return;
   const item=reviewRecord.answers.find(a=>Number(a.question)===q);
@@ -1100,23 +1226,16 @@ function selectReviewEvidence(q){
   document.querySelectorAll('#workspace .review-evidence-detail').forEach(el=>el.classList.add('hidden'));
   const detail=$('review-evidence-'+q);
   if(detail)detail.classList.remove('hidden');
-  if(typeof item.evidence!=='string'||!item.evidence.trim()){
-    if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Bài làm đã lưu chưa có dữ liệu Evidence cho câu này.';}
-    return;
-  }
+  if(typeof item.evidence!=='string'||!item.evidence.trim())return;
   const paragraph=findEvidenceParagraph(item);
-  if(!paragraph){
-    if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Chưa định vị được dẫn chứng trong Passage; xem trích dẫn Evidence ở đây.';}
-    return;
-  }
-  // Follow the already approved Academic Test 1 visual model: light blue evidence
-  // paragraph, highlighted keywords in red, automatic independent-pane scroll.
-  paragraph.classList.add('evidence-highlight');
-  emphasizeKeywords(paragraph,evidenceKeywords(item).filter(w=>w.length>=3));
-  const pane=$('left');
-  const y=paragraph.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-40;
+  if(!paragraph)return;
+  // Highlight the minimal quotation ranges, not the whole <p>.
+  const evidenceSpans=markPreciseEvidence(paragraph,item);
+  if(!evidenceSpans.length)return;
+  evidenceSpans.forEach(el=>emphasizeKeywords(el,evidenceKeywords(item).filter(w=>w.length>=3)));
+  const pane=$('left'),first=evidenceSpans[0];
+  const y=first.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-40;
   pane.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-  if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Dẫn chứng đã được tô xanh và đưa tới vị trí tương ứng ở Passage bên trái.';}
 }
 
 function normAnswer(v){return String(v??'').trim().toLowerCase();}
@@ -1209,9 +1328,6 @@ function makeReviewEvidenceDetail(q,item){
   const evLabel=document.createElement('strong');evLabel.textContent='Evidence';detail.append(evLabel);
   const evText=document.createElement('div');evText.className='evidence-quote';evText.textContent='“'+item.evidence+'”';
   detail.append(evText);emphasizeKeywords(evText,evidenceKeywords(item).filter(k=>k.length>=3));
-  const hint=document.createElement('div');hint.className='review-location-hint';
-  hint.textContent='Nhấn vào câu hỏi hoặc nút Xem dẫn chứng để tìm chính xác vị trí trong Passage bên trái.';
-  detail.append(hint);
   if(typeof item.explanation==='string'&&item.explanation.trim()){
     const expLabel=document.createElement('strong');expLabel.textContent='Explanation · Giải thích';expLabel.className='evidence-explanation-label';
     const exp=document.createElement('div');exp.textContent=item.explanation;detail.append(expLabel,exp);
@@ -1240,15 +1356,7 @@ function decorateReview(){
     holder.dataset.reviewDecorated='1';
     holder.classList.add(item.isCorrect===true?'review-correct':'review-incorrect');
     holder.setAttribute('title','Click to locate evidence in the reading passage');
-    // Always visible; keyboard-accessible and works for every question type.
-    if(typeof item.evidence==='string' && item.evidence.trim()){
-      const go=document.createElement('button');go.type='button';go.className='review-jump-evidence';
-      go.dataset.goEvidence=String(q);go.textContent='Xem dẫn chứng trong Passage';
-      go.setAttribute('aria-label','Find evidence for question '+q+' in reading passage');
-      const twoGroup=q>=23&&q<=26?holder.closest('.two-letter-group'):null;
-      const dock=twoGroup?(twoGroup.querySelector('.two-letter-review-results')||(()=>{const d=document.createElement('div');d.className='two-letter-review-results';twoGroup.append(d);return d;})()):(holder.tagName==='TR'?(holder.querySelector('.prompt-cell')||holder):holder);
-      dock.append(go);
-    }
+    if(holder.matches('.question, tr'))holder.setAttribute('tabindex','0');
     applyInlineReviewState(q,item);
     const type=reviewQuestionType(q);
     const gapType=type==='flow-gap'||type==='table-gap'||type==='summary-gap';
@@ -1757,13 +1865,11 @@ $('workspace').addEventListener('click',e=>{
 $('right').addEventListener('focusin',e=>{const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)))});
 $('workspace').addEventListener('click',e=>{
   if(!reviewRecord)return;
-  const go=e.target.closest('[data-go-evidence]');
-  if(go){activateQuestion(Number(go.dataset.goEvidence));return;}
   const group=e.target.closest('.two-letter-group');
   if(group){activateQuestion(Number(group.dataset.twoFirst));return;}
   const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)));
 });
-$('right').addEventListener('pointerdown',e=>{const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)))});
+
 $('numbers').addEventListener('click',e=>{
   // Passage headings are navigation controls, not bookmark controls.
   const passageButton=e.target.closest('[data-passage-jump]');
