@@ -846,8 +846,8 @@ body.review-active #right .review-selected .review-jump-evidence{background:#d2e
 #right .two-letter-group .two-letter-options label:has(input:checked){background:#edf4fc;border-color:#7b9fc0}
 #right .two-letter-group .two-letter-options input{margin:5px 1px 0 0;flex:0 0 auto;accent-color:#173858}
 #right .two-letter-group .two-letter-options b{min-width:19px;flex:0 0 auto}
-#right .two-letter-group .two-letter-status{margin-top:14px;font-size:13px;color:#315f88}
-#right .two-letter-group .two-letter-answer-slots{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-top:11px}
+#right .two-letter-group .two-letter-status{display:none}
+#right .two-letter-group .two-letter-answer-slots{display:none}
 #right .two-letter-group .two-letter-answer-slot{display:block;min-height:28px;padding:3px 0}
 #right .two-letter-group .review-feedback{margin-top:7px}
 #right .two-letter-group .review-option-correct{background:#e3f1ff!important;border-color:#315f88!important}
@@ -1238,7 +1238,8 @@ function decorateReview(){
       const go=document.createElement('button');go.type='button';go.className='review-jump-evidence';
       go.dataset.goEvidence=String(q);go.textContent='Xem dẫn chứng trong Passage';
       go.setAttribute('aria-label','Find evidence for question '+q+' in reading passage');
-      const dock=holder.tagName==='TR'?(holder.querySelector('.prompt-cell')||holder):holder;
+      const twoGroup=q>=23&&q<=26?holder.closest('.two-letter-group'):null;
+      const dock=twoGroup?(twoGroup.querySelector('.two-letter-review-results')||(()=>{const d=document.createElement('div');d.className='two-letter-review-results';twoGroup.append(d);return d;})()):(holder.tagName==='TR'?(holder.querySelector('.prompt-cell')||holder):holder);
       dock.append(go);
     }
     applyInlineReviewState(q,item);
@@ -1262,6 +1263,13 @@ function decorateReview(){
     if(detail)feedback.append(detail);
     if(holder.tagName==='TR'){
       const cell=holder.querySelector('.prompt-cell');if(cell)cell.append(feedback);
+    }else if(q>=23&&q<=26){
+      const twoGroup=holder.closest('.two-letter-group');
+      let results=twoGroup.querySelector('.two-letter-review-results');
+      if(!results){results=document.createElement('div');results.className='two-letter-review-results';twoGroup.append(results);}
+      const label=document.createElement('strong');label.textContent='Question '+q+': ';
+      feedback.prepend(label);
+      results.append(feedback);
     }else holder.append(feedback);
   }
   document.querySelectorAll('#right input,#right button[data-flag]').forEach(el=>{el.disabled=true});
@@ -1443,7 +1451,6 @@ function twoChoices(first){
  return '<div class="two-letter-group mc-question" data-two-first="'+first+'">'+
   '<div class="two-letter-stem">'+esc(stem)+'</div>'+
   '<div class="two-letter-options">'+options+'</div>'+
-  '<div class="two-letter-status" aria-live="polite">Selected: '+selected.length+' / 2 letters</div>'+
   '<div class="two-letter-answer-slots">'+slots+'</div></div>';
 }
 
@@ -1727,7 +1734,6 @@ $('right').addEventListener('change',e=>{
  // Keep each chosen letter in its own saved question slot; order is irrelevant for grading.
  state.answers[first]=selected[0]?.value||'';
  state.answers[second]=selected[1]?.value||'';
- group.querySelector('.two-letter-status').textContent='Selected: '+selected.length+' / 2 letters';
  for(const q of [first,second])group.querySelector('#q'+q+' .two-letter-value').textContent=state.answers[q]||'—';
  activateQuestion(first);nav();persist();
 });
