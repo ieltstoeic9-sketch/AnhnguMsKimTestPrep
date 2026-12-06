@@ -1186,17 +1186,23 @@ function applyTwoLetterReview(q,item){
  const first=q===23||q===24?23:25;
  const group=document.querySelector('[data-two-first="'+first+'"]');
  if(!group)return;
- const user=String(item.answer||'').trim().toUpperCase();
- if(!user)return;
+ const keys=new Set((reviewRecord?.answers||[]).filter(x=>[first,first+1].includes(Number(x.question))).map(x=>String(x.correctAnswer||'').trim().toUpperCase()).filter(Boolean));
+ const user=new Set([state.answers[first],state.answers[first+1]].map(x=>String(x||'').toUpperCase()));
  group.querySelectorAll('.two-letter-options label').forEach(label=>{
-  const input=label.querySelector('input');
-  if(input&&input.value===user)label.classList.add(item.isCorrect===true?'review-option-correct':'review-option-wrong');
+   const input=label.querySelector('input');if(!input)return;
+   if(keys.has(input.value))label.classList.add('review-option-correct');
+   else if(user.has(input.value))label.classList.add('review-option-wrong');
  });
 }
 function applyInlineReviewState(q,item){if(q>=23&&q<=26){applyTwoLetterReview(q,item);return;}const kind=reviewQuestionType(q);if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);else if(kind==='summary-gap')applyGapReview(q,item);else if(kind==='heading')applyHeadingReview(q,item);}
 
 function makeReviewEvidenceDetail(q,item){
-  if(typeof item.evidence!=='string'||!item.evidence.trim())return null;
+  if(typeof item.evidence!=='string'||!item.evidence.trim()){
+    const missing=document.createElement('div');missing.className='review-evidence review-evidence-detail hidden';
+    missing.id='review-evidence-'+q;
+    missing.textContent='Evidence chưa có trong bài làm được lưu. Cần cập nhật Reading Review Helper trên máy chủ; HTML không thể tự khôi phục Evidence của bài đã nộp.';
+    return missing;
+  }
   const detail=document.createElement('div');
   detail.className='review-evidence review-evidence-detail hidden';
   detail.id='review-evidence-'+q;
@@ -1730,7 +1736,7 @@ $('right').addEventListener('change',e=>{
  if(!el||state.done||reviewRecord)return;
  const first=Number(el.dataset.twoGroup),second=first+1;
  const group=el.closest('.two-letter-group');
- const selected=[...group.querySelectorAll('input[data-two-group]:checked')];
+ const selected=[...group.querySelectorAll('input[data-two-group]:checked')].sort((a,b)=>a.value.localeCompare(b.value));
  if(selected.length>2){el.checked=false;return;}
  // Keep each chosen letter in its own saved question slot; order is irrelevant for grading.
  state.answers[first]=selected[0]?.value||'';
@@ -1753,6 +1759,8 @@ $('workspace').addEventListener('click',e=>{
   if(!reviewRecord)return;
   const go=e.target.closest('[data-go-evidence]');
   if(go){activateQuestion(Number(go.dataset.goEvidence));return;}
+  const group=e.target.closest('.two-letter-group');
+  if(group){activateQuestion(Number(group.dataset.twoFirst));return;}
   const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)));
 });
 $('right').addEventListener('pointerdown',e=>{const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)))});
