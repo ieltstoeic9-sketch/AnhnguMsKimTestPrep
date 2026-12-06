@@ -817,7 +817,11 @@ body.reading-active:not(.review-active) .topline #timer{font-size:18px!important
 #right .answer-bank-matching .heading-option.used{opacity:.5}
 #right .answer-bank-matching .heading-bank{position:sticky;top:0;max-height:68vh;overflow-y:auto}
 #right .answer-bank-matching .matching-questions .question{padding:7px 0}
-#right .answer-bank-matching .matching-questions .question .qhead{display:none}
+/* Restore question texts and Bookmark icons for Matching Experts / Endings. */
+#right .answer-bank-matching .matching-questions .question .qhead{display:flex!important;align-items:flex-start;gap:7px;margin-bottom:6px}
+#right .answer-bank-matching .matching-questions .question .qhead p{display:block!important;flex:1;min-width:0;margin:0}
+#right .answer-bank-matching .matching-questions .question .qhead .bookmark-btn{margin-left:auto;flex:0 0 auto}
+#right .answer-bank-matching .matching-questions .heading-slot{margin:7px 0 6px 34px!important;width:calc(100% - 34px)!important;max-width:calc(100% - 34px)!important}
 #right .answer-bank-matching .matching-questions .heading-slot{margin:5px 0;min-height:39px}
 #right .answer-bank-matching .matching-questions .matching-slot-label{font-size:13px;font-weight:800;color:#173858}
 #right .summary-phrases p{line-height:2.1}
@@ -877,6 +881,21 @@ body.review-active #right .two-letter-review-item .evidence-explanation-label{ma
 body.review-active #right .two-letter-review-results .review-evidence-detail.hidden{display:none!important}
 
 .review-evidence .evidence-quote{white-space:pre-line}
+
+/* Test 3 fix — bookmarks for both Choose TWO groups and Matching Questions. */
+#right .two-letter-group .two-letter-stem-row{display:flex;gap:8px;align-items:flex-start}
+#right .two-letter-group .two-letter-stem-row .two-letter-stem{flex:1;min-width:0}
+#right .two-letter-group .two-letter-bookmarks{display:flex;gap:3px;flex:none;margin-top:8px}
+#right .two-letter-group .two-letter-bookmarks .bookmark-btn{width:25px;min-width:25px}
+#right .two-letter-group:hover .two-letter-bookmarks .bookmark-btn,
+#right .two-letter-group:focus-within .two-letter-bookmarks .bookmark-btn,
+#right .two-letter-group .two-letter-bookmarks .bookmark-btn.on{opacity:1;visibility:visible}
+@media(hover:none){#right .two-letter-group .two-letter-bookmarks .bookmark-btn{opacity:1;visibility:visible}}
+/* Bookmarks for note and sentence gaps appear when hovering the containing line. */
+#right .note-completion .note-line:hover .bookmark-btn,
+#right .note-completion .note-line:focus-within .bookmark-btn,
+#right .sentence-completion p:hover .bookmark-btn,
+#right .sentence-completion p:focus-within .bookmark-btn{opacity:1!important;visibility:visible!important;pointer-events:auto}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1571,14 +1590,14 @@ function headingMatching(){
  const keys=['i','ii','iii','iv','v','vi','vii'];
  const used=new Set(Array.from({length:6},(_,i)=>state.answers[14+i]).filter(Boolean));
  const cards=DATA.headings.map((title,i)=>used.has(keys[i])?'':'<div class="heading-option" data-drag-heading="'+keys[i]+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+keys[i]+'</strong> · '+esc(title)+'</div>').join('');
- return '<div class="headings-list"><h3 style="text-align:center">List of headings</h3><p class="meta" style="text-align:center">Drag a heading onto the paragraph slot in the LEFT passage.</p><div class="heading-bank" data-person-bank="true" aria-label="Return heading to list">'+cards+'<div class="heading-return-space"></div></div></div>';
+ return '<div class="headings-list"><h3 style="text-align:center">List of headings</h3><div class="heading-bank" data-person-bank="true" aria-label="Return heading to list">'+cards+'<div class="heading-return-space"></div></div></div>';
 }
 function twoChoices(first){
  const second=first+1,choices=DATA.twoChoices[first],stem=first===20?'20–21 Which TWO of these causes of damage to coral reefs are mentioned by the writer of the text?':'22–23 Which TWO of the following statements are true of the researchers at London Zoo?';
  const selected=[state.answers[first],state.answers[second]].filter(Boolean);
  const options=choices.map((choice,i)=>{const id='ABCDE'[i];return '<label><input type="checkbox" data-two-group="'+first+'" value="'+id+'" aria-label="'+id+'" '+(selected.includes(id)?'checked':'')+'><b>'+id+'.</b><span>'+esc(choice)+'</span></label>';}).join('');
- const slots=[first,second].map(q=>'<div class="two-letter-answer-slot" id="q'+q+'"><span class="qnum">'+q+'</span> <span class="two-letter-value">'+esc(state.answers[q]||'—')+'</span>'+bookmarkButton(q)+'</div>').join('');
- return '<div class="two-letter-group mc-question" data-two-first="'+first+'"><div class="two-letter-stem">'+esc(stem)+'</div><div class="two-letter-options">'+options+'</div><div class="two-letter-answer-slots">'+slots+'</div></div>';
+ const slots=[first,second].map(q=>'<div class="two-letter-answer-slot" id="q'+q+'"><span class="qnum">'+q+'</span> <span class="two-letter-value">'+esc(state.answers[q]||'—')+'</span></div>').join('');
+ return '<div class="two-letter-group mc-question" data-two-first="'+first+'"><div class="two-letter-stem-row"><div class="two-letter-stem">'+esc(stem)+'</div><div class="two-letter-bookmarks">'+bookmarkButton(first)+bookmarkButton(second)+'</div></div><div class="two-letter-options">'+options+'</div><div class="two-letter-answer-slots">'+slots+'</div></div>';
 }
 function test3Sentences(){return '<div class="note-completion sentence-completion"><p>Corals have a number of '+gapHTML(24)+' which they use to collect their food.</p><p>Algae gain '+gapHTML(25)+' from being inside the coral.</p><p>Increases in the warmth of the sea water can remove the '+gapHTML(26)+' from coral.</p></div>';}
 function expertMatching(){
