@@ -838,6 +838,20 @@ body.review-active #right .review-jump-evidence{display:inline-flex;margin:7px 0
 body.review-active #right .review-jump-evidence:hover,body.review-active #right .review-jump-evidence:focus-visible{background:#d5eafd;outline:2px solid #397aa8;outline-offset:1px}
 body.review-active #right .review-location-hint{color:#335b79;font-size:12px;margin-top:6px;font-style:italic}
 body.review-active #right .review-selected .review-jump-evidence{background:#d2eafa;border-color:#387caf}
+
+/* IELTS Academic Q23–26: each pair is ONE Choose TWO list, as printed in the test. */
+#right .two-letter-group .two-letter-stem{font-style:italic;font-size:17px;line-height:1.55;margin:12px 0 17px}
+#right .two-letter-group .two-letter-options{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+#right .two-letter-group .two-letter-options label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:7px 9px;border:1px solid transparent;border-radius:7px}
+#right .two-letter-group .two-letter-options label:has(input:checked){background:#edf4fc;border-color:#7b9fc0}
+#right .two-letter-group .two-letter-options input{margin:5px 1px 0 0;flex:0 0 auto;accent-color:#173858}
+#right .two-letter-group .two-letter-options b{min-width:19px;flex:0 0 auto}
+#right .two-letter-group .two-letter-status{margin-top:14px;font-size:13px;color:#315f88}
+#right .two-letter-group .two-letter-answer-slots{display:flex;flex-direction:column;align-items:stretch;gap:7px;margin-top:11px}
+#right .two-letter-group .two-letter-answer-slot{display:block;min-height:28px;padding:3px 0}
+#right .two-letter-group .review-feedback{margin-top:7px}
+#right .two-letter-group .review-option-correct{background:#e3f1ff!important;border-color:#315f88!important}
+#right .two-letter-group .review-option-wrong{background:#fdecee!important;border-color:#c92e35!important}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1167,7 +1181,18 @@ function applyHeadingReview(q,item){
   }
   slot.append(stack);
 }
-function applyInlineReviewState(q,item){const kind=reviewQuestionType(q);if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);else if(kind==='summary-gap')applyGapReview(q,item);else if(kind==='heading')applyHeadingReview(q,item);}
+function applyTwoLetterReview(q,item){
+ const first=q===23||q===24?23:25;
+ const group=document.querySelector('[data-two-first="'+first+'"]');
+ if(!group)return;
+ const user=String(item.answer||'').trim().toUpperCase();
+ if(!user)return;
+ group.querySelectorAll('.two-letter-options label').forEach(label=>{
+  const input=label.querySelector('input');
+  if(input&&input.value===user)label.classList.add(item.isCorrect===true?'review-option-correct':'review-option-wrong');
+ });
+}
+function applyInlineReviewState(q,item){if(q>=23&&q<=26){applyTwoLetterReview(q,item);return;}const kind=reviewQuestionType(q);if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);else if(kind==='summary-gap')applyGapReview(q,item);else if(kind==='heading')applyHeadingReview(q,item);}
 
 function makeReviewEvidenceDetail(q,item){
   if(typeof item.evidence!=='string'||!item.evidence.trim())return null;
@@ -1312,8 +1337,8 @@ const ACADEMIC_GROUP_INSTRUCTIONS={
   7:{end:13,lines:['Do the following statements agree with the information given in Reading Passage 1?','<b>TRUE</b> — if the statement agrees with the information','<b>FALSE</b> — if the statement contradicts the information','<b>NOT GIVEN</b> — if there is no information on this']},
   14:{end:16,lines:['Reading Passage 2 has six paragraphs, <b>A–F</b>.','Which paragraph contains the following information?','<i>NB You may use any letter more than once.</i>']},
   17:{end:22,lines:['Complete the summary below.','Choose <b>ONE WORD ONLY</b> from the passage for each answer.']},
-  23:{end:24,lines:['Choose <b>TWO</b> letters, A–E.','Which TWO comparisons between employees who often procrastinate and those who do not are mentioned in the text?']},
-  25:{end:26,lines:['Choose <b>TWO</b> letters, A–E.','Which TWO recommendations for getting out of a cycle of procrastination does the writer give?']},
+  23:{end:24,lines:['Choose <b>TWO</b> letters, A–E.']},
+  25:{end:26,lines:['Choose <b>TWO</b> letters, A–E.']},
   27:{end:32,lines:['Do the following statements agree with the claims of the writer in Reading Passage 3?','<b>YES</b> — if the statement agrees with the claims of the writer','<b>NO</b> — if the statement contradicts the claims of the writer','<b>NOT GIVEN</b> — if it is impossible to say what the writer thinks about this']},
   33:{end:37,lines:['Complete the summary using the list of phrases, <b>A–H</b>, below.']},
   38:{end:40,lines:['Choose the correct letter, A, B, C or D.']}
@@ -1404,7 +1429,24 @@ function test2Summary(){return '<div class="note-completion summary-notes"><h3>W
 '<p>Emotionally loaded and difficult tasks often cause us to procrastinate. Getting ready to take '+gapHTML(20)+' might be a typical example of one such task.</p>'+
 '<p>People who are likely to procrastinate tend to be either '+gapHTML(21)+' or those with low self-esteem.</p>'+
 '<p>Procrastination is only a short-term measure for managing emotions. It’s often followed by a feeling of '+gapHTML(22)+' which worsens our mood and leads to procrastination.</p></div>';}
-function twoChoices(q){const first=q<=24?23:25,choices=DATA.twoChoices[first];return '<div class="question two-choice-question mc-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>Choose TWO answers for Questions '+first+'–'+(first+1)+'</p>'+bookmarkButton(q)+'</div><div class="two-choice-info">'+('Answer for Question '+q)+' · Select one letter for this question</div><div class="answers">'+choices.map((choice,i)=>{const id="ABCDE"[i];return '<label><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+id+'" '+(state.answers[q]===id?'checked':'')+'><span>'+id+'.</span> '+esc(choice)+'</label>';}).join('')+'</div></div>';}
+function twoChoices(first){
+ const second=first+1, choices=DATA.twoChoices[first];
+ const stem=first===23
+  ? '23–24 Which TWO comparisons between employees who often procrastinate and those who do not are mentioned in the text?'
+  : '25–26 Which TWO recommendations for getting out of a cycle of procrastination does the writer give?';
+ const selected=[state.answers[first],state.answers[second]].filter(Boolean);
+ const options=choices.map((choice,i)=>{
+  const id='ABCDE'[i];
+  return '<label><input type="checkbox" data-two-group="'+first+'" value="'+id+'" aria-label="'+id+'" '+(selected.includes(id)?'checked':'')+'><b>'+id+'.</b><span>'+esc(choice)+'</span></label>';
+ }).join('');
+ const slots=[first,second].map(q=>'<div class="two-letter-answer-slot" id="q'+q+'"><span class="qnum">'+q+'</span> <span class="two-letter-value">'+esc(state.answers[q]||'—')+'</span>'+bookmarkButton(q)+'</div>').join('');
+ return '<div class="two-letter-group mc-question" data-two-first="'+first+'">'+
+  '<div class="two-letter-stem">'+esc(stem)+'</div>'+
+  '<div class="two-letter-options">'+options+'</div>'+
+  '<div class="two-letter-status" aria-live="polite">Selected: '+selected.length+' / 2 letters</div>'+
+  '<div class="two-letter-answer-slots">'+slots+'</div></div>';
+}
+
 function test2PhraseSummary(){const s=(q)=>'<span class="summary-blank" id="q'+q+'"><span class="qnum">'+q+'</span>'+personSlot(q)+bookmarkButton(q)+'</span>';return '<div class="note-completion summary-notes summary-phrases"><h3>Calls by the umpire</h3>'+
 '<p>Even after ABS was developed, MLB still wanted human umpires to shout out decisions as they had in their '+s(33)+'. The umpire’s job had, at one time, required a '+s(34)+' about whether a ball was a strike. A ball is considered a strike when the batter does not hit it and it crosses through a '+s(35)+' extending approximately from the batter’s knee to his chest.</p>'+
 '<p>In the past, '+s(36)+' over strike calls were not uncommon, but today everyone accepts the complete ban on pushing or shoving the umpire. One difference, however, is that during the first game DeJesus used ABS, strike calls were met with '+s(37)+'.</p></div>';}
@@ -1588,7 +1630,7 @@ function render(){
     else if(start===7){for(let q=7;q<=13;q++)html+=tfngQuestion(q);}
     else if(start===14)html+=reviewMatrix(14,16);
     else if(start===17)html+=test2Summary();
-    else if(start===23||start===25){for(let q=start;q<=end;q++)html+=twoChoices(q);}
+    else if(start===23||start===25)html+=twoChoices(start);
     else if(start===27){for(let q=27;q<=32;q++)html+=tfngQuestion(q);}
     else if(start===33)html+=phraseMatching();
     else if(start===38){for(let q=38;q<=40;q++)html+=test4MC(q);}
@@ -1673,6 +1715,21 @@ document.addEventListener('pointerup',e=>{
  if(slot)assignHeading(Number(slot.dataset.dropQ),dragged.id,dragged.fromQ);
  else if(bank&&dragged.fromQ!==null)returnPersonToBank(dragged.fromQ);
  resetPeopleDropFeedback();
+});
+// A single five-option checklist for each Choose TWO group (Q23–24 and Q25–26).
+$('right').addEventListener('change',e=>{
+ const el=e.target.closest('input[data-two-group]');
+ if(!el||state.done||reviewRecord)return;
+ const first=Number(el.dataset.twoGroup),second=first+1;
+ const group=el.closest('.two-letter-group');
+ const selected=[...group.querySelectorAll('input[data-two-group]:checked')];
+ if(selected.length>2){el.checked=false;return;}
+ // Keep each chosen letter in its own saved question slot; order is irrelevant for grading.
+ state.answers[first]=selected[0]?.value||'';
+ state.answers[second]=selected[1]?.value||'';
+ group.querySelector('.two-letter-status').textContent='Selected: '+selected.length+' / 2 letters';
+ for(const q of [first,second])group.querySelector('#q'+q+' .two-letter-value').textContent=state.answers[q]||'—';
+ activateQuestion(first);nav();persist();
 });
 $('right').addEventListener('input',e=>{const el=e.target.closest('[data-q]');if(!el||state.done||reviewRecord)return;const q=Number(el.dataset.q);state.answers[q]=el.value;nav();persist()});
 $('workspace').addEventListener('click',e=>{
