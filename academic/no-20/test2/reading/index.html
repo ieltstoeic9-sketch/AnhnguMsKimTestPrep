@@ -868,6 +868,13 @@ body.review-active #right .review-location-hint{display:none!important}
 body.review-active #left .passage-section p.evidence-highlight{background:transparent!important;box-shadow:none!important;padding:0!important;outline:0!important}
 body.review-active #left .evidence-highlight-span{background:#e3f1ff!important;color:#173858;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:3px;scroll-margin-top:55px}
 body.review-active #left .evidence-highlight-span .evidence-keyword{color:#c92e35!important;font-weight:850!important;background:transparent!important}
+
+/* Choose TWO Review: two separate explanations within the one printed question. */
+body.review-active #right .two-letter-review-results{margin-top:16px}
+body.review-active #right .two-letter-review-item{padding:11px 0;border-top:1px solid #b9d1e7}
+body.review-active #right .two-letter-review-item:first-child{border-top:0;padding-top:0}
+body.review-active #right .two-letter-review-item .evidence-explanation-label{margin:8px 0 4px}
+body.review-active #right .two-letter-review-results .review-evidence-detail.hidden{display:none!important}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1224,16 +1231,25 @@ function selectReviewEvidence(q){
     if(visibleGroup)visibleGroup.classList.add('review-selected');
   }
   document.querySelectorAll('#workspace .review-evidence-detail').forEach(el=>el.classList.add('hidden'));
-  const detail=$('review-evidence-'+q);
+  const firstInPair=q===23||q===24?23:q===25||q===26?25:null;
+  const detail=firstInPair?$('review-evidence-pair-'+firstInPair):$('review-evidence-'+q);
   if(detail)detail.classList.remove('hidden');
-  if(typeof item.evidence!=='string'||!item.evidence.trim())return;
-  const paragraph=findEvidenceParagraph(item);
-  if(!paragraph)return;
-  // Highlight the minimal quotation ranges, not the whole <p>.
-  const evidenceSpans=markPreciseEvidence(paragraph,item);
-  if(!evidenceSpans.length)return;
-  evidenceSpans.forEach(el=>emphasizeKeywords(el,evidenceKeywords(item).filter(w=>w.length>=3)));
-  const pane=$('left'),first=evidenceSpans[0];
+  // For Choose TWO, the question is shared: show AND highlight BOTH pieces
+  // of verified evidence regardless of which question number was clicked.
+  const evidenceItems=firstInPair
+    ?reviewRecord.answers.filter(a=>[firstInPair,firstInPair+1].includes(Number(a.question)))
+    :[item];
+  const spans=[];
+  for(const evidenceItem of evidenceItems){
+    if(typeof evidenceItem.evidence!=='string'||!evidenceItem.evidence.trim())continue;
+    const paragraph=findEvidenceParagraph(evidenceItem);
+    if(!paragraph)continue;
+    const highlighted=markPreciseEvidence(paragraph,evidenceItem);
+    highlighted.forEach(el=>emphasizeKeywords(el,evidenceKeywords(evidenceItem).filter(w=>w.length>=3)));
+    spans.push(...highlighted);
+  }
+  if(!spans.length)return;
+  const pane=$('left'),first=spans[0];
   const y=first.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-40;
   pane.scrollTo({top:Math.max(0,y),behavior:'smooth'});
 }
@@ -1334,6 +1350,53 @@ function makeReviewEvidenceDetail(q,item){
   }
   return detail;
 }
+// Choose TWO has a single question stem and two marks. Review both source-backed
+// explanations in one shared panel; do not collapse them to the first question.
+function makeChooseTwoReviewPair(first,items){
+  const second=first+1;
+  const pair=[items.get(first),items.get(second)].filter(Boolean);
+  const panel=document.createElement('div');
+  panel.className='two-letter-review-results';
+  const feedback=document.createElement('div');feedback.className='review-feedback';
+  const studentValues=pair.map(a=>String(a.answer??'').trim().toUpperCase()).filter(Boolean);
+  const correctValues=[...new Set(pair.map(a=>String(a.correctAnswer??'').trim().toUpperCase()).filter(Boolean))];
+  const earned=pair.filter(a=>a.isCorrect===true).length;
+  const heading=document.createElement('strong');
+  heading.textContent='Questions '+first+'–'+second+' · '+earned+'/2 correct';
+  const student=document.createElement('div');
+  student.textContent='Your answers: '+(studentValues.join(', ')||'(blank)');
+  const answer=document.createElement('div');
+  answer.className='review-correct-answer';
+  answer.textContent='Correct answers: '+(correctValues.join(', ')||'Not available in saved review');
+  feedback.append(heading,student,answer);
+  // Clearly distinguish each of the TWO valid choices and the evidence for it.
+  const detail=document.createElement('div');
+  detail.className='review-evidence review-evidence-detail hidden';
+  detail.id='review-evidence-pair-'+first;
+  for(const a of pair){
+    const block=document.createElement('section');
+    block.className='two-letter-review-item';
+    const option=document.createElement('strong');
+    option.className='evidence-explanation-label';
+    option.textContent='Answer '+(String(a.correctAnswer||'').trim().toUpperCase()||'—');
+    block.append(option);
+    if(typeof a.evidence==='string'&&a.evidence.trim()){
+      const evLabel=document.createElement('strong');evLabel.textContent='Evidence';block.append(evLabel);
+      const quote=document.createElement('div');quote.className='evidence-quote';
+      quote.textContent='“'+a.evidence+'”';block.append(quote);
+      emphasizeKeywords(quote,evidenceKeywords(a).filter(k=>k.length>=3));
+    }
+    if(typeof a.explanation==='string'&&a.explanation.trim()){
+      const explabel=document.createElement('strong');
+      explabel.textContent='Explanation · Giải thích';explabel.className='evidence-explanation-label';
+      const explain=document.createElement('div');explain.textContent=a.explanation;
+      block.append(explabel,explain);
+    }
+    detail.append(block);
+  }
+  feedback.append(detail);panel.append(feedback);
+  return panel;
+}
 function appendGapEvidence(holder,detail){
   if(!detail)return;
   // Never insert block feedback inside an inline answer span: it breaks the sentence layout.
@@ -1353,6 +1416,9 @@ function decorateReview(){
   for(let q=rng(state.section)[0];q<=rng(state.section)[1];q++){
     const holder=$('q'+q),item=byQuestion.get(q);
     if(!holder||!item||holder.dataset.reviewDecorated==='1')continue;
+    // Two marks belong to one shared Choose TWO question; render one complete
+    // explanation for BOTH correct options after ordinary questions are decorated.
+    if(q>=23&&q<=26){holder.dataset.reviewDecorated='1';continue;}
     holder.dataset.reviewDecorated='1';
     holder.classList.add(item.isCorrect===true?'review-correct':'review-incorrect');
     holder.setAttribute('title','Click to locate evidence in the reading passage');
@@ -1386,6 +1452,22 @@ function decorateReview(){
       feedback.prepend(label);
       results.append(feedback);
     }else holder.append(feedback);
+  }
+  // Reuse the same panel for either question number in each Choose TWO pair.
+  for(const first of [23,25]){
+    if(state.section!==1)continue;
+    const group=$('right').querySelector('.two-letter-group[data-two-first="'+first+'"]');
+    if(!group)continue;
+    const pair=[byQuestion.get(first),byQuestion.get(first+1)];
+    if(pair.some(a=>!a))continue;
+    group.append(makeChooseTwoReviewPair(first,byQuestion));
+    const correctLetters=new Set(pair.map(a=>String(a.correctAnswer||'').trim().toUpperCase()).filter(Boolean));
+    const selectedLetters=new Set(pair.map(a=>String(a.answer||'').trim().toUpperCase()).filter(Boolean));
+    group.querySelectorAll('.two-letter-options label').forEach(label=>{
+      const letter=label.querySelector('input')?.value;
+      if(correctLetters.has(letter))label.classList.add('review-option-correct');
+      else if(selectedLetters.has(letter))label.classList.add('review-option-wrong');
+    });
   }
   document.querySelectorAll('#right input,#right button[data-flag]').forEach(el=>{el.disabled=true});
 }
