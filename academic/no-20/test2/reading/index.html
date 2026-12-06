@@ -837,6 +837,8 @@ body.review-active #left .review-exact-evidence .evidence-keyword{color:#c92e35!
 body.review-active #right .review-jump-evidence{display:inline-flex;margin:7px 0 4px;padding:6px 10px;border:1px solid #9ebdd7;border-radius:7px;color:#173858;background:#eaf4fd;font-size:12px;font-weight:800;cursor:pointer;line-height:1.35}
 body.review-active #right .review-jump-evidence:hover,body.review-active #right .review-jump-evidence:focus-visible{background:#d5eafd;outline:2px solid #397aa8;outline-offset:1px}
 body.review-active #right .review-location-hint{color:#335b79;font-size:12px;margin-top:6px;font-style:italic}
+body.review-active #right .two-letter-group.review-selected{box-shadow:inset 3px 0 0 #6a9fcd;background:#f6fbff}
+body.review-active #left .passage-section p.evidence-highlight{background:#e3f1ff!important;border-radius:7px;padding:10px 12px;box-shadow:inset 4px 0 0 #6a9fcd;scroll-margin-top:65px}
 body.review-active #right .review-selected .review-jump-evidence{background:#d2eafa;border-color:#387caf}
 
 /* IELTS Academic Q23–26: each pair is ONE Choose TWO list, as printed in the test. */
@@ -1040,82 +1042,81 @@ function emphasizeKeywords(container,words){
   }
 }
 /** REVIEW: locate the exact verified evidence inside the English passage. */
+/** Academic No.20 Test 1 review standard: find evidence directly in the passage,
+ * with a keyword fallback if saved quotes contain different spacing/punctuation.
+ * Keep the reading pane independently scrollable. */
 function findEvidenceParagraph(item){
-  const quote=String(item.evidence||'').trim();
-  if(!quote)return null;
-  const normalize=s=>String(s||'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
-  const evidence=normalize(quote);
-  const paragraphs=[...$('left').querySelectorAll('.passage-section p')];
-  return paragraphs.find(p=>normalize(p.textContent).includes(evidence)) || null;
-}
-/** Put a highlight around the exact cited phrase, not around the entire paragraph. */
-function markExactReviewEvidence(paragraph, quote, item){
-  const wanted=String(quote||'').replace(/\s+/g,' ').trim();
-  if(!wanted || !paragraph)return null;
-  const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
-  const nodes=[];let node;
-  while((node=walker.nextNode()))nodes.push(node);
-  const full=nodes.map(n=>n.nodeValue).join('');
-  const normal=s=>s.replace(/\s+/g,' ').toLocaleLowerCase();
-  // Exact excerpts are used in all 40 private Test 2 evidence entries.
-  let pos=full.toLocaleLowerCase().indexOf(wanted.toLocaleLowerCase());
-  let end=pos+wanted.length;
-  if(pos<0){
-    // Permit repeated whitespace / line wrapping without losing the source offset.
-    const w=normal(wanted),a=normal(full),idx=a.indexOf(w);
-    if(idx<0)return null;
-    const compact=[];for(let i=0;i<full.length;i++)if(!/\s/.test(full[i])||!compact.length||compact[compact.length-1].ch!==' ' )compact.push({ch:/\s/.test(full[i])?' ':full[i],original:i});
-    const compactText=compact.map(c=>c.ch).join('').toLocaleLowerCase();
-    const at=compactText.indexOf(w);if(at<0)return null;
-    pos=compact[at].original;end=compact[at+w.length-1].original+1;
+  const paragraphs=[...$('left').querySelectorAll('.passage-section p')]
+    .filter(p=>!p.classList.contains('sub'));
+  const normalize=s=>String(s||'').normalize('NFKC')
+    .replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"')
+    .replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
+  const quote=normalize(item.evidence);
+  if(quote){
+    const direct=paragraphs.find(p=>normalize(p.textContent).includes(quote));
+    if(direct)return direct;
+    // If an evidence excerpt has line breaks or clipping, use sufficiently long fragments.
+    const pieces=quote.split(/[.;:!?]/).map(x=>x.trim()).filter(x=>x.length>=25);
+    for(const piece of pieces){
+      const found=paragraphs.find(p=>normalize(p.textContent).includes(piece));
+      if(found)return found;
+    }
   }
-  let offset=0,sNode=null,eNode=null,sOffset=0,eOffset=0;
-  for(const n of nodes){
-    const next=offset+n.nodeValue.length;
-    if(!sNode && pos>=offset && pos<next){sNode=n;sOffset=pos-offset;}
-    if(sNode && end<=next){eNode=n;eOffset=end-offset;break;}
-    offset=next;
+  const terms=evidenceKeywords(item)
+    .map(normalize).filter(x=>x.length>=4);
+  // Prefer the paragraph matching the highest number of distinctive keywords.
+  let best=null,bestScore=0;
+  for(const p of paragraphs){
+    const content=normalize(p.textContent);
+    const score=terms.reduce((n,t)=>n+(content.includes(t)?1:0),0);
+    if(score>bestScore){best=p;bestScore=score;}
   }
-  if(!sNode||!eNode)return null;
-  const range=document.createRange();range.setStart(sNode,sOffset);range.setEnd(eNode,eOffset);
-  const mark=document.createElement('span');mark.className='review-exact-evidence';
-  mark.setAttribute('aria-label','Evidence highlighted for selected question');
-  mark.append(range.extractContents());range.insertNode(mark);
-  // Keywords in the cited span only; avoid short generic words such as 'a'.
-  emphasizeKeywords(mark,evidenceKeywords(item).filter(k=>k.length>=3));
-  return mark;
+  if(bestScore>0)return best;
+  // Last fallback: search distinctive evidence words before abandoning auto-scroll.
+  const words=quote.split(/[^a-z0-9]+/).filter(x=>x.length>=7);
+  if(!words.length)return null;
+  best=null;bestScore=0;
+  for(const p of paragraphs){
+    const content=normalize(p.textContent);
+    const score=words.reduce((n,w)=>n+(content.includes(w)?1:0),0);
+    if(score>bestScore){best=p;bestScore=score;}
+  }
+  return bestScore>=Math.min(2,words.length)?best:null;
 }
 function selectReviewEvidence(q){
   if(!reviewRecord)return;
   const item=reviewRecord.answers.find(a=>Number(a.question)===q);
   if(!item)return;
-  // Reset ONLY the left passage before applying the next question's evidence.
+  // Reset previous highlight in the LEFT pane, matching Test 1 behaviour.
   passage();
   repaintHighlights();
   document.querySelectorAll('#workspace .review-selected').forEach(el=>el.classList.remove('review-selected'));
-  const selected=$('q'+q);if(selected)selected.classList.add('review-selected');
+  const selected=$('q'+q);
+  if(selected){
+    selected.classList.add('review-selected');
+    const visibleGroup=selected.closest('.two-letter-group');
+    if(visibleGroup)visibleGroup.classList.add('review-selected');
+  }
   document.querySelectorAll('#workspace .review-evidence-detail').forEach(el=>el.classList.add('hidden'));
-  const detail=$('review-evidence-'+q);if(detail)detail.classList.remove('hidden');
-  const quote=String(item.evidence||'').trim();
-  if(!quote)return;
-  const paragraph=findEvidenceParagraph(item);
-  if(!paragraph){
-    if(detail){
-      const hint=detail.querySelector('.review-location-hint');
-      if(hint)hint.textContent='Dẫn chứng có ở khung Evidence dưới đây; chưa xác định được vị trí tương ứng trong Passage.';
-    }
+  const detail=$('review-evidence-'+q);
+  if(detail)detail.classList.remove('hidden');
+  if(typeof item.evidence!=='string'||!item.evidence.trim()){
+    if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Bài làm đã lưu chưa có dữ liệu Evidence cho câu này.';}
     return;
   }
-  const highlight=markExactReviewEvidence(paragraph,quote,item);
-  if(!highlight){paragraph.classList.add('evidence-highlight');emphasizeKeywords(paragraph,evidenceKeywords(item).filter(k=>k.length>=3));}
-  const target=highlight||paragraph;
-  const pane=$('left');
-  const y=target.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-Math.min(110,pane.clientHeight*.25);
-  pane.scrollTo({top:Math.max(0,y),behavior:'auto'});
-  if(detail){
-    const hint=detail.querySelector('.review-location-hint');
-    if(hint)hint.textContent='Đã đưa đến câu dẫn chứng được tô xanh ở khung Passage bên trái.';
+  const paragraph=findEvidenceParagraph(item);
+  if(!paragraph){
+    if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Chưa định vị được dẫn chứng trong Passage; xem trích dẫn Evidence ở đây.';}
+    return;
   }
+  // Follow the already approved Academic Test 1 visual model: light blue evidence
+  // paragraph, highlighted keywords in red, automatic independent-pane scroll.
+  paragraph.classList.add('evidence-highlight');
+  emphasizeKeywords(paragraph,evidenceKeywords(item).filter(w=>w.length>=3));
+  const pane=$('left');
+  const y=paragraph.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-40;
+  pane.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  if(detail){const hint=detail.querySelector('.review-location-hint');if(hint)hint.textContent='Dẫn chứng đã được tô xanh và đưa tới vị trí tương ứng ở Passage bên trái.';}
 }
 
 function normAnswer(v){return String(v??'').trim().toLowerCase();}
