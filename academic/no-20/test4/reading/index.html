@@ -1593,7 +1593,8 @@ function test4Sentences(){return '<div class="note-completion sentence-completio
  ].map(line=>'<p class="note-line">'+line+'</p>').join('')+'</div>';}
 function peopleMatching(first,last){
  const names=first===23?DATA.people:DATA.endings;
- const cards=names.map((name,i)=>'<div class="heading-option" data-drag-heading="'+String.fromCharCode(65+i)+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+String.fromCharCode(65+i)+'</strong> · '+esc(name)+'</div>').join('');
+ const used=new Set(Array.from({length:last-first+1},(_,i)=>String(state.answers[first+i]||'').trim().toUpperCase()).filter(Boolean));
+ const cards=names.map((name,i)=>{const id=String.fromCharCode(65+i);return used.has(id)?'':'<div class="heading-option" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(name)+'</div>';}).join('');
  const rows=Array.from({length:last-first+1},(_,i)=>{const q=first+i;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>';}).join('');
  return '<div class="answer-bank-matching"><div class="heading-bank" data-person-bank="true"><h3 style="margin:0 0 4px;font-size:15px">List of people</h3>'+cards+'<div class="heading-return-space" aria-label="Return drop area"></div></div><div class="matching-questions">'+rows+'</div></div>';
 }
@@ -1815,20 +1816,15 @@ function updateHeadingWithoutJump(update){
 function headingCategory(q){return q<=26?1:2;}
 function assignHeading(q,id,fromQ=null){
  if(!headingEditable()||!((q>=23&&q<=26)||(q>=32&&q<=36)))return;
- const cat=headingCategory(q),choices=['A','B','C','D','E'];
- if(!choices.includes(id)||(fromQ!==null&&headingCategory(fromQ)!==cat))return;
- updateHeadingWithoutJump(()=>{
-  // Each letter can be used ONCE within its own Matching People group.
-  // If a used letter is dropped elsewhere, MOVE it and free its previous slot.
-  // Q23–26 and Q32–36 have independent answer banks.
-  const first=cat===1?23:32,last=cat===1?26:36;
-  for(let n=first;n<=last;n++){
-   if(n!==q&&String(state.answers[n]||'').trim().toUpperCase()===id)delete state.answers[n];
-  }
-  if(fromQ!==null&&fromQ!==q)delete state.answers[fromQ];
-  state.answers[q]=id;activeQuestion=q;
- });
+ // This activity is BANK -> SLOT only. A placed answer must return to the
+ // SAME group bank first; direct SLOT -> SLOT transfers are not permitted.
+ if(fromQ!==null)return;
+ const cat=headingCategory(q),first=cat===1?23:32,last=cat===1?26:36;
+ if(!['A','B','C','D','E'].includes(id))return;
+ if(Array.from({length:last-first+1},(_,i)=>String(state.answers[first+i]||'').trim().toUpperCase()).includes(id))return;
+ updateHeadingWithoutJump(()=>{state.answers[q]=id;activeQuestion=q;});
 }
+
 let headingDragId=null,headingDragFromQ=null;
 function resetPeopleDropFeedback(){document.querySelectorAll('.drag-over,.person-bank-drop-over').forEach(el=>el.classList.remove('drag-over','person-bank-drop-over'));}
 function returnPersonToBank(q){if(!headingEditable()||!((q>=23&&q<=26)||(q>=32&&q<=36))||!state.answers[q])return;updateHeadingWithoutJump(()=>{delete state.answers[q];activeQuestion=q;});}
@@ -1841,8 +1837,8 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragover',e=>{
  if(!headingEditable())return;
  const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
- if(slot && ((Number(slot.dataset.dropQ)>=23&&Number(slot.dataset.dropQ)<=26)||(Number(slot.dataset.dropQ)>=32&&Number(slot.dataset.dropQ)<=36))){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
- else if(bank&&headingDragFromQ!==null){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
+ if(slot && headingDragFromQ===null && ((Number(slot.dataset.dropQ)>=23&&Number(slot.dataset.dropQ)<=26)||(Number(slot.dataset.dropQ)>=32&&Number(slot.dataset.dropQ)<=36))){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
+ else if(bank&&headingDragFromQ!==null && bank.closest('.answer-bank-matching')?.contains(document.querySelector('[data-drop-q="'+headingDragFromQ+'"]'))){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
 });
 document.addEventListener('dragleave',e=>{
  const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
@@ -1856,7 +1852,7 @@ document.addEventListener('drop',e=>{
  if(bank&&headingDragFromQ===null)return;
  e.preventDefault();const fromQ=headingDragFromQ,id=e.dataTransfer.getData('text/plain')||headingDragId;
  headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();
- if(bank){returnPersonToBank(fromQ);return;}assignHeading(Number(slot.dataset.dropQ),id,fromQ);
+ if(bank){if(fromQ!==null&&bank.closest('.answer-bank-matching')?.contains(document.querySelector('[data-drop-q="'+fromQ+'"]')))returnPersonToBank(fromQ);return;}if(fromQ===null&&slot)assignHeading(Number(slot.dataset.dropQ),id,null);
 });
 document.addEventListener('dragend',()=>{headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();});
 let movingHeading=null;
@@ -1870,8 +1866,8 @@ document.addEventListener('pointerup',e=>{
  if(!movingHeading||e.pointerId!==movingHeading.pointerId)return;
  const dragged=movingHeading;movingHeading=null;
  const target=document.elementFromPoint(e.clientX,e.clientY),slot=target?.closest('[data-drop-q]'),bank=target?.closest('[data-person-bank]');
- if(slot)assignHeading(Number(slot.dataset.dropQ),dragged.id,dragged.fromQ);
- else if(bank&&dragged.fromQ!==null)returnPersonToBank(dragged.fromQ);
+ if(slot&&dragged.fromQ===null)assignHeading(Number(slot.dataset.dropQ),dragged.id,null);
+ else if(bank&&dragged.fromQ!==null&&bank.closest('.answer-bank-matching')?.contains(document.querySelector('[data-drop-q="'+dragged.fromQ+'"]')))returnPersonToBank(dragged.fromQ);
  resetPeopleDropFeedback();
 });
 // A single five-option checklist for each Choose TWO group (Q23–24 and Q25–26).
