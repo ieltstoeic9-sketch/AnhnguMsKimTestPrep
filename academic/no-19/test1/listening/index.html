@@ -324,17 +324,22 @@ body.review-resizing,body.review-resizing *{cursor:col-resize!important;user-sel
 body[data-listening-mode="exam"] #fixedSubmit{display:inline-flex!important;visibility:visible!important}
 @media(max-width:760px){.farley-layout{grid-template-columns:minmax(0,1fr)}.farley-map img{max-height:490px;object-fit:contain}}
 
-/* No.19 Review: distinct clickable answer/evidence rows for shared Choose TWO groups. */
-body[data-listening-mode="review"] .pair-review-evidence{margin-top:10px;border-top:1px solid #dce7f2;padding-top:8px;display:grid;gap:6px}
-body[data-listening-mode="review"] .pair-evidence-row{display:flex;align-items:center;gap:9px;padding:9px 11px;text-align:left;border:1px solid #cbd9ea;background:#f5f9fe;border-radius:7px;color:#173b65;cursor:pointer;font:inherit;font-size:13px;width:100%}
-body[data-listening-mode="review"] .pair-evidence-row:hover,body[data-listening-mode="review"] .pair-evidence-row:focus-visible{background:#e5f1ff;border-color:#277ac4;outline:2px solid transparent}
-body[data-listening-mode="review"] .pair-evidence-row .pair-evidence-number{font-weight:800;min-width:27px}
-body[data-listening-mode="review"] .pair-evidence-row .pair-evidence-detail{flex:1;min-width:0}
-body[data-listening-mode="review"] .pair-evidence-row .pair-evidence-status{font-weight:800}
-body[data-listening-mode="review"] .pair-evidence-row .pair-evidence-status.ok{color:#16804d}
-body[data-listening-mode="review"] .pair-evidence-row .pair-evidence-status.bad{color:#b42335}
 body[data-listening-mode="review"] mark.ev.pair-mark{background:#e1efff!important}
 body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!important;box-shadow:0 0 0 2px rgba(29,96,171,.24)}
+
+/* No.19 MASTER map labelling – A–H inline radio choices (not dropdown) */
+.farley-radio-row{display:flex;align-items:flex-start;flex-direction:column;gap:9px;padding:12px 4px}
+.farley-question-label{color:#152d50;font-size:14px;font-weight:600}
+.farley-radio-options{display:flex;flex-wrap:wrap;gap:7px 9px;width:100%;align-items:center}
+.farley-radio-option{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;font-size:13px!important;font-weight:600!important;flex:none!important;padding:5px 4px;border:1px solid transparent;border-radius:5px}
+.farley-radio-option:has(input:checked){background:#eaf3ff;border-color:#95b7e5;color:#102b50}
+.farley-radio-option input{accent-color:#17375c;margin:0 2px 0 0;width:15px;height:15px;cursor:pointer}
+.farley-radio-option:has(input:disabled){cursor:default}
+.farley-radio-row.review-input-good{border-left:3px solid #07864f;padding-left:8px}
+.farley-radio-row.review-input-bad{border-left:3px solid #c62828;padding-left:8px}
+.farley-radio-row.review-input-bad .farley-radio-option:has(input[data-correct-answer="true"]){border-color:#07864f;background:#e6f7ed}
+@media(max-width:1100px){.farley-layout{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr)}}
+@media(max-width:760px){.farley-layout{grid-template-columns:minmax(0,1fr)}}
 </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
@@ -528,13 +533,18 @@ const MAP_QUESTIONS={"16":"Farm shop","17":"Disabled entry","18":"Adventure play
 function buildFarleyMap(){
  const root=$('mapQuestions'), labels=MAP_QUESTIONS;
  for(let n=16;n<=20;n++){
-  const row=document.createElement('div');row.className='farley-row';row.id='q'+n;
-  const title=document.createElement('label');title.textContent=n+'  '+labels[n];title.setAttribute('for','map-answer-'+n);
-  const select=document.createElement('select');select.id='map-answer-'+n;select.dataset.mapQ=n;
-  select.append(new Option('Select A–H',''));
-  for(const letter of 'ABCDEFGH')select.append(new Option(letter,letter));
-  select.addEventListener('change',()=>{answers[n]=select.value;navUpdate()});
-  row.append(title,select);root.append(row);
+  const row=document.createElement('div');row.className='farley-row farley-radio-row';row.id='q'+n;
+  const title=document.createElement('div');title.className='farley-question-label';title.textContent=n+'  '+labels[n];
+  const group=document.createElement('div');group.className='farley-radio-options';group.setAttribute('role','radiogroup');group.setAttribute('aria-label','Question '+n+' '+labels[n]);
+  for(const letter of 'ABCDEFGH'){
+   const option=document.createElement('label');option.className='farley-radio-option';
+   const input=document.createElement('input');input.type='radio';input.name='map-q'+n;input.value=letter;
+   input.dataset.mapQ=String(n);input.setAttribute('aria-label','Question '+n+', '+letter);
+   input.addEventListener('change',()=>{if(input.checked){answers[n]=letter;navUpdate()}});
+   const text=document.createElement('span');text.textContent=letter;
+   option.append(input,text);group.append(option);
+  }
+  row.append(title,group);root.append(row);
  }
 }
 
@@ -697,7 +707,6 @@ function enableSplitReview(){
  body.append(storage,splitLeft,splitRight);addReviewResizer();body.insertBefore(splitResizer,splitRight);
  splitLeft.addEventListener('click',e=>{const specific=e.target.closest('[data-pair-evidence]');if(specific){goToEvidence(Number(specific.dataset.pairEvidence));return;}const q=e.target.closest('[id^="q"]');if(q){const n=Number(q.id.slice(1));if(n>0)goToEvidence(n)}});
  renderSplitPart(part);
- addPairReviewEvidenceRows();
 }
 function renderSplitPart(p){
  if(!splitLeft||!splitRight)return;
@@ -828,39 +837,28 @@ $('retryFirebaseSave').addEventListener('click',async()=>{
   if(!confirm('Chỉ gửi lại nếu chưa thấy lượt thi trong My Test History. Gửi lại cùng Submission ID?'))return;
   await sendToFirebase();
 });
-function paintFeedback(){document.querySelectorAll('[data-map-q]').forEach(el=>{const n=Number(el.dataset.mapQ);el.classList.add(correct(n,answers[n])?'review-input-good':'review-input-bad');el.title='Your answer: '+(answers[n]||'(blank)')+' | Correct: '+KEY[n];});document.querySelectorAll('[data-match-slot]').forEach(slot=>{const n=Number(slot.dataset.matchSlot);slot.classList.add(correct(n,answers[n])?'review-input-good':'review-input-bad');slot.title='Your answer: '+(answers[n]||'(blank)')+' | Correct: '+KEY[n];const optionLabels=MATCH[3].options;const getLabel=l=>l?l+' · '+(optionLabels['ABCDEFGHI'.indexOf(l)]||''):'—';slot.textContent='Your answer: '+getLabel(answers[n])+' · Correct: '+getLabel(KEY[n]);});document.querySelectorAll('[data-q]').forEach(field=>{const n=Number(field.dataset.q),original=String(answers[n]||''),ok=correct(n,original);field.classList.add(ok?'review-input-good':'review-input-bad');field.dataset.originalAnswer=original;field.dataset.wasCorrect=String(ok);field.value=ok?original:String(KEY[n]);fitBlankField_(field);field.title=ok?'Correct answer':'Your answer: '+(original||'(blank)')+' | Correct answer: '+KEY[n];field.setAttribute('aria-label','Question '+n+(ok?', correct answer: ':', incorrect; correct answer: ')+field.value);});document.querySelectorAll('.qcard').forEach(box=>{const radios=box.querySelectorAll('input');let first=box.id.replace('q','');let isPair=radios[0]?.type==='checkbox';let right=isPair?Object.keys(MULTI).find(x=>x.split('-')[0]===first):null;let correctChoices=right?right.split('-').map(n=>KEY[Number(n)]):[KEY[Number(first)]];radios.forEach(inp=>{let lab=inp.closest('label');if(correctChoices.includes(inp.value))lab.classList.add('correct-opt');if(inp.checked&&!correctChoices.includes(inp.value))lab.classList.add('wrong-opt')})})}
+function paintFeedback(){document.querySelectorAll('.farley-radio-row').forEach(row=>{const n=Number(row.id.slice(1));row.classList.toggle('review-input-good',correct(n,answers[n]));row.classList.toggle('review-input-bad',!correct(n,answers[n]));row.title='Your answer: '+(answers[n]||'(blank)')+' | Correct: '+KEY[n];row.querySelectorAll('input[data-map-q]').forEach(input=>{input.dataset.correctAnswer=String(input.value===KEY[n]);});});document.querySelectorAll('[data-match-slot]').forEach(slot=>{const n=Number(slot.dataset.matchSlot);slot.classList.add(correct(n,answers[n])?'review-input-good':'review-input-bad');slot.title='Your answer: '+(answers[n]||'(blank)')+' | Correct: '+KEY[n];const optionLabels=MATCH[3].options;const getLabel=l=>l?l+' · '+(optionLabels['ABCDEFGHI'.indexOf(l)]||''):'—';slot.textContent='Your answer: '+getLabel(answers[n])+' · Correct: '+getLabel(KEY[n]);});document.querySelectorAll('[data-q]').forEach(field=>{const n=Number(field.dataset.q),original=String(answers[n]||''),ok=correct(n,original);field.classList.add(ok?'review-input-good':'review-input-bad');field.dataset.originalAnswer=original;field.dataset.wasCorrect=String(ok);field.value=ok?original:String(KEY[n]);fitBlankField_(field);field.title=ok?'Correct answer':'Your answer: '+(original||'(blank)')+' | Correct answer: '+KEY[n];field.setAttribute('aria-label','Question '+n+(ok?', correct answer: ':', incorrect; correct answer: ')+field.value);});document.querySelectorAll('.qcard').forEach(box=>{const radios=box.querySelectorAll('input');let first=box.id.replace('q','');let isPair=radios[0]?.type==='checkbox';let right=isPair?Object.keys(MULTI).find(x=>x.split('-')[0]===first):null;let correctChoices=right?right.split('-').map(n=>KEY[Number(n)]):[KEY[Number(first)]];radios.forEach(inp=>{let lab=inp.closest('label');if(correctChoices.includes(inp.value))lab.classList.add('correct-opt');if(inp.checked&&!correctChoices.includes(inp.value))lab.classList.add('wrong-opt')})})}
 
 // Each Choose TWO group keeps a single stem and A–E list. Only in REVIEW,
 // add one answer/evidence row per scored slot, so both transcript passages
 // can be reached separately without duplicating questions or options.
-function addPairReviewEvidenceRows(){
-  if(!submitted)return;
-  for(const id of Object.keys(MULTI)){
-    const nums=id.split('-').map(Number);
-    const card=document.getElementById('q'+nums[0]);
-    if(!card || card.querySelector('.pair-review-evidence'))continue;
-    const wrap=document.createElement('div');wrap.className='pair-review-evidence';
-    nums.forEach(n=>{
-      const row=document.createElement('button');row.type='button';
-      row.className='pair-evidence-row';row.dataset.pairEvidence=String(n);
-      const number=document.createElement('span');number.className='pair-evidence-number';number.textContent=n+'.';
-      const detail=document.createElement('span');detail.className='pair-evidence-detail';
-      const answer=String(answers[n]||'').toUpperCase();
-      detail.textContent='Your answer: '+(answer||'—')+'  ·  Correct: '+KEY[n];
-      const status=document.createElement('span');
-      const ok=correct(n,answer);status.className='pair-evidence-status '+(ok?'ok':'bad');
-      status.textContent=ok?'✓':'✕';
-      row.append(number,detail,status);
-      row.addEventListener('click',event=>{event.stopPropagation();goToEvidence(n)});
-      wrap.append(row);
-    });
-    card.append(wrap);
-  }
-  // Both evidence spans remain blue; the selected one receives stronger focus.
-  for(const n of [21,22,23,24])document.getElementById('evidence-q'+n)?.classList.add('pair-mark');
+// Clicking the SHARED question Q21–22 or Q23–24 highlights BOTH evidence spans.
+// Clicking an individual answer/evidence row still focuses its own span.
+function goToEvidence(n,individual=false){
+  setPart(Math.ceil(n/10));
+  requestAnimationFrame(()=>{
+    const group=n===21||n===22?[21,22]:n===23||n===24?[23,24]:[n];
+    const targets=(individual?[n]:group).map(k=>$('evidence-q'+k)).filter(Boolean);
+    if(!targets.length)return;
+    document.querySelectorAll('.evidence-active').forEach(x=>x.classList.remove('evidence-active'));
+    targets.forEach(el=>el.classList.add('evidence-active'));
+    // The earliest span is the group scroll target; both remain emphasized while scrolling.
+    const anchor=individual?targets[0]:targets[0];
+    const pane=document.querySelector('.review-right-pane');
+    if(pane) pane.scrollTo({top:anchor.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-110,behavior:'smooth'});
+    else anchor.scrollIntoView({behavior:'smooth',block:'center'});
+  });
 }
-
-function goToEvidence(n){setPart(Math.ceil(n/10));requestAnimationFrame(()=>{const el=$('evidence-q'+n);if(!el)return;document.querySelectorAll('.evidence-active').forEach(x=>x.classList.remove('evidence-active'));el.classList.add('evidence-active');const pane=document.querySelector('.review-right-pane');if(pane){pane.scrollTo({top:el.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-110,behavior:'smooth'});}else el.scrollIntoView({behavior:'smooth',block:'center'});});}
 function answerReview(){for(let p=1;p<=4;p++){$('scriptPart'+p).style.display='block'}}
 function escapeHTML(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function submitTest(reason){if(!started||submitted)return;submitted=true;document.body.classList.remove('exam-fullscreen-interrupted');document.body.dataset.listeningMode='review';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});submissionReason=reason;clearInterval(ticker);audio.pause();seekAllowed=true;$('minus10').hidden=false;$('plus10').hidden=false;$('seek').disabled=false;$('play').disabled=false;$('count').textContent='00:00';$('timerCaption').textContent=reason==='auto'?'Time expired · Submitted automatically':'Submitted · Review unlocked';document.querySelectorAll('#examBody input,#examBody select').forEach(el=>el.disabled=true);$('submitBtn').disabled=true;$('submitBtn').textContent='✓ SUBMITTED';$('fixedSubmit').disabled=true;$('fixedSubmit').textContent='SUBMITTED';$('fixedSubmit').style.display='none';$('resetBtn').style.display='block';const data=payload();$('resultSummary').style.display='block';$('finalResult').style.display='block';$('finalResult').innerHTML='<div class="score-board"><div class="score-head"><span class="score-heading">IELTS LISTENING RESULT</span><span class="score-submitted">✓ Submitted</span></div><div class="score-grid"><div class="score-tile"><div class="score-value">'+data.score+'/40</div><div class="score-label">Score</div></div><div class="score-tile"><div class="score-value">'+data.correctRate+'%</div><div class="score-label">Accuracy</div></div><div class="score-tile"><div class="score-value band-value">'+escapeHTML(data.bandEstimate)+'</div><div class="score-label">IELTS Band</div></div></div><p class="score-hint">Review your answers and evidence in the full English script.</p></div>';$('reviewNotice').style.display='block';paintFeedback();answerReview();enableSplitReview();$('firebaseHistoryBar').style.display='flex';sendToFirebase();try{sessionStorage.setItem('ac_no19_test1_result',JSON.stringify(data))}catch(e){}setPart(part)}
@@ -921,7 +919,7 @@ window.kimOpenSavedAttempt=function(record){
   $('submitStatus').textContent=''; // No technical notice when reviewing an already-saved attempt.
   $('studentName').value=String(record.studentName||firebaseGate.profile?.name||'');
   $('grade').value=String(record.grade||firebaseGate.profile?.grade||'IELTS');
-  document.querySelectorAll('[data-map-q]').forEach(el=>{el.value=String(answers[Number(el.dataset.mapQ)]||'');el.disabled=true});syncMatchUI();navUpdate();paintFeedback();answerReview();enableSplitReview();setPart(1);
+  document.querySelectorAll('[data-map-q]').forEach(el=>{el.checked=el.value===String(answers[Number(el.dataset.mapQ)]||'');el.disabled=true});syncMatchUI();navUpdate();paintFeedback();answerReview();enableSplitReview();setPart(1);
 };
 $('resetBtn').addEventListener('click',()=>{
    if(!submitted)return;
@@ -929,7 +927,7 @@ $('resetBtn').addEventListener('click',()=>{
    disableSplitReview();
    audio.pause();try{audio.currentTime=0}catch(e){};
    clearHighlights();Object.keys(answers).forEach(k=>delete answers[k]);flags.clear();clearMatchUI();
-   document.querySelectorAll('[data-map-q]').forEach(el=>{el.value='';el.disabled=false;el.classList.remove('review-input-good','review-input-bad')});document.querySelectorAll('#examBody input').forEach(inp=>{inp.disabled=false;if(inp.type==='checkbox'||inp.type==='radio')inp.checked=false;else inp.value='';inp.classList.remove('review-input-good','review-input-bad')});
+   document.querySelectorAll('[data-map-q]').forEach(el=>{el.checked=false;el.disabled=false;delete el.dataset.correctAnswer;});document.querySelectorAll('.farley-radio-row').forEach(row=>{row.classList.remove('review-input-good','review-input-bad');row.removeAttribute('title')});document.querySelectorAll('#examBody input').forEach(inp=>{inp.disabled=false;if(inp.type==='checkbox'||inp.type==='radio')inp.checked=false;else inp.value='';inp.classList.remove('review-input-good','review-input-bad')});
    document.querySelectorAll('.inline-correct').forEach(el=>el.remove());
    document.querySelectorAll('.correct-opt,.wrong-opt').forEach(el=>el.classList.remove('correct-opt','wrong-opt'));
    document.querySelectorAll('.script-zone .score-details').forEach(el=>el.remove());
