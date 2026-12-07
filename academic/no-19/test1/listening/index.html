@@ -340,6 +340,25 @@ body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!im
 .farley-radio-row.review-input-bad .farley-radio-option:has(input[data-correct-answer="true"]){border-color:#07864f;background:#e6f7ed}
 @media(max-width:1100px){.farley-layout{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr)}}
 @media(max-width:760px){.farley-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* Master Map Labelling: ORIGINAL No20 radio MATRIX: rows Q16–20, columns A–H */
+.farley-layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:12px;align-items:start;margin:18px 0}
+.farley-map{min-width:0}
+.farley-questions{min-width:0;overflow-x:auto;padding:0!important;background:#fff}
+.farley-radio-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px;color:#102b50}
+.farley-radio-table caption{caption-side:top;text-align:center;font-weight:800;font-size:14px;padding:12px;background:#fff}
+.farley-radio-table th,.farley-radio-table td{border-right:1px solid #cdd8e8;border-bottom:1px solid #cdd8e8;padding:0;text-align:center;vertical-align:middle}
+.farley-radio-table thead th{height:39px;background:#edf2f8;border-top:1px solid #bdcde2;font-weight:750}
+.farley-radio-table th:first-child{width:27%;text-align:left;padding:10px 8px;border-left:1px solid #bdcde2;line-height:1.3}
+.farley-radio-table tbody th{font-size:12.5px;font-weight:500;background:white}
+.farley-radio-table thead th:not(:first-child){width:9.125%}
+.farley-radio-table .farley-radio-cell{display:flex!important;justify-content:center;align-items:center;min-height:58px;width:100%;cursor:pointer;padding:0;margin:0;flex:none!important}
+.farley-radio-table .farley-radio-cell input{cursor:pointer;accent-color:#17375c;width:16px;height:16px;margin:0}
+.farley-radio-table td:has(input:checked){background:#e5f0ff}
+.farley-radio-table tr.review-input-good th{border-left:3px solid #07864f}
+.farley-radio-table tr.review-input-bad th{border-left:3px solid #c62828}
+.farley-radio-table td:has(input[data-correct-answer="true"]){box-shadow:inset 0 0 0 1px #07864f}
+@media(max-width:900px){.farley-layout{grid-template-columns:1fr}.farley-radio-table{font-size:14px}}
 </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
@@ -531,21 +550,28 @@ const MAP_QUESTIONS={"16":"Farm shop","17":"Disabled entry","18":"Adventure play
 
 
 function buildFarleyMap(){
- const root=$('mapQuestions'), labels=MAP_QUESTIONS;
+ const host=$('mapQuestions'), labels=MAP_QUESTIONS;
+ host.innerHTML='';
+ const table=document.createElement('table');table.className='farley-radio-table';
+ const caption=document.createElement('caption');caption.textContent='Questions 16–20';table.append(caption);
+ const head=document.createElement('thead'),headRow=document.createElement('tr');
+ for(const word of ['Location',...'ABCDEFGH']){const cell=document.createElement('th');cell.scope='col';cell.textContent=word;headRow.append(cell)}
+ head.append(headRow);table.append(head);
+ const body=document.createElement('tbody');
  for(let n=16;n<=20;n++){
-  const row=document.createElement('div');row.className='farley-row farley-radio-row';row.id='q'+n;
-  const title=document.createElement('div');title.className='farley-question-label';title.textContent=n+'  '+labels[n];
-  const group=document.createElement('div');group.className='farley-radio-options';group.setAttribute('role','radiogroup');group.setAttribute('aria-label','Question '+n+' '+labels[n]);
-  for(const letter of 'ABCDEFGH'){
-   const option=document.createElement('label');option.className='farley-radio-option';
-   const input=document.createElement('input');input.type='radio';input.name='map-q'+n;input.value=letter;
-   input.dataset.mapQ=String(n);input.setAttribute('aria-label','Question '+n+', '+letter);
-   input.addEventListener('change',()=>{if(input.checked){answers[n]=letter;navUpdate()}});
-   const text=document.createElement('span');text.textContent=letter;
-   option.append(input,text);group.append(option);
-  }
-  row.append(title,group);root.append(row);
+   const row=document.createElement('tr');row.className='farley-radio-row';row.id='q'+n;
+   const title=document.createElement('th');title.scope='row';title.className='farley-question-label';title.textContent=n+'  '+labels[n];row.append(title);
+   for(const letter of 'ABCDEFGH'){
+     const cell=document.createElement('td');
+     const label=document.createElement('label');label.className='farley-radio-cell';
+     const input=document.createElement('input');input.type='radio';input.name='map-q'+n;input.value=letter;
+     input.dataset.mapQ=String(n);input.setAttribute('aria-label','Question '+n+', '+letter);
+     input.addEventListener('change',()=>{if(input.checked){answers[n]=letter;navUpdate()}});
+     label.append(input);cell.append(label);row.append(cell);
+   }
+   body.append(row);
  }
+ table.append(body);host.append(table);
 }
 
 function buildMapGridUnused(){
@@ -949,7 +975,7 @@ import {auth,roleFor,db} from '../../../../shared/firebase.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 const reviewId=new URLSearchParams(location.search).get('review');
-const LISTENING_TEST_ID='ac-no20-test4-listening';
+const LISTENING_TEST_ID='ac-no19-test1-listening';
 function teacherReviewBackLink(record){
   if(document.getElementById('teacherReviewBack'))return;
   const link=document.createElement('a');
@@ -962,7 +988,7 @@ function teacherReviewBackLink(record){
   link.textContent='← BACK TO TEACHER DASHBOARD';
   link.style.cssText='position:absolute;top:12px;right:16px;z-index:50;background:#102b50;color:#fff;padding:8px 12px;border-radius:7px;font-size:12px;font-weight:750;text-decoration:none;box-shadow:0 3px 12px #102b5033';
   document.body.append(link);
-  document.title='Teacher Review · '+String(record.studentName||record.username||'Student')+' · Listening Test 4';
+  document.title='Teacher Review · '+String(record.studentName||record.username||'Student')+' · Listening No. 19 Test 1';
 }
 onAuthStateChanged(auth,async user=>{
   if(!user){window.kimAuthDenied('Vui lòng đăng nhập trước khi làm bài hoặc xem lịch sử.');return;}
