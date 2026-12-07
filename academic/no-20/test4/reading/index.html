@@ -1545,7 +1545,7 @@ function qgroup(q){return q<=7?[1,7]:q<=13?[8,13]:q<=17?[14,17]:q<=22?[18,22]:q<
 function personSlot(q){
  const id=String(state.answers[q]||'').trim().toUpperCase();
  const names=q<=26?DATA.people:DATA.endings;
- const i='ABCDE'.indexOf(id),name=i<0?'':names[i];
+ const i=/^[A-E]$/.test(id)?'ABCDE'.indexOf(id):-1,name=i<0?'':names[i];
  return '<div class="heading-slot '+(name?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+(name?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(name)+'</span>':'')+'</div>';
 }
 function applyPeopleReview(q,item){applyHeadingReview(q,item);}
@@ -1835,7 +1835,7 @@ document.addEventListener('dragstart',e=>{
 document.addEventListener('dragover',e=>{
  if(!headingEditable())return;
  const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
- if(slot && ((Number(slot.dataset.dropQ)>=14&&Number(slot.dataset.dropQ)<=19)||(Number(slot.dataset.dropQ)>=27&&Number(slot.dataset.dropQ)<=36))){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
+ if(slot && ((Number(slot.dataset.dropQ)>=23&&Number(slot.dataset.dropQ)<=26)||(Number(slot.dataset.dropQ)>=32&&Number(slot.dataset.dropQ)<=36))){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
  else if(bank&&headingDragFromQ!==null){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
 });
 document.addEventListener('dragleave',e=>{
