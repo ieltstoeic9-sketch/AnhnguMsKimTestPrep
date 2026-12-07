@@ -327,20 +327,6 @@ body[data-listening-mode="exam"] #fixedSubmit{display:inline-flex!important;visi
 body[data-listening-mode="review"] mark.ev.pair-mark{background:#e1efff!important}
 body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!important;box-shadow:0 0 0 2px rgba(29,96,171,.24)}
 
-/* No.19 MASTER map labelling – A–H inline radio choices (not dropdown) */
-.farley-radio-row{display:flex;align-items:flex-start;flex-direction:column;gap:9px;padding:12px 4px}
-.farley-question-label{color:#152d50;font-size:14px;font-weight:600}
-.farley-radio-options{display:flex;flex-wrap:wrap;gap:7px 9px;width:100%;align-items:center}
-.farley-radio-option{display:inline-flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;font-size:13px!important;font-weight:600!important;flex:none!important;padding:5px 4px;border:1px solid transparent;border-radius:5px}
-.farley-radio-option:has(input:checked){background:#eaf3ff;border-color:#95b7e5;color:#102b50}
-.farley-radio-option input{accent-color:#17375c;margin:0 2px 0 0;width:15px;height:15px;cursor:pointer}
-.farley-radio-option:has(input:disabled){cursor:default}
-.farley-radio-row.review-input-good{border-left:3px solid #07864f;padding-left:8px}
-.farley-radio-row.review-input-bad{border-left:3px solid #c62828;padding-left:8px}
-.farley-radio-row.review-input-bad .farley-radio-option:has(input[data-correct-answer="true"]){border-color:#07864f;background:#e6f7ed}
-@media(max-width:1100px){.farley-layout{grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr)}}
-@media(max-width:760px){.farley-layout{grid-template-columns:minmax(0,1fr)}}
-
 /* Master Map Labelling: ORIGINAL No20 radio MATRIX: rows Q16–20, columns A–H */
 .farley-layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:12px;align-items:start;margin:18px 0}
 .farley-map{min-width:0}
@@ -359,6 +345,17 @@ body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!im
 .farley-radio-table tr.review-input-bad th{border-left:3px solid #c62828}
 .farley-radio-table td:has(input[data-correct-answer="true"]){box-shadow:inset 0 0 0 1px #07864f}
 @media(max-width:900px){.farley-layout{grid-template-columns:1fr}.farley-radio-table{font-size:14px}}
+
+/* Ensure table elements retain native table semantics; old card flex styles must never override table rows. */
+.farley-radio-table{display:table!important;table-layout:fixed!important;max-width:100%;}
+.farley-radio-table thead{display:table-header-group!important}
+.farley-radio-table tbody{display:table-row-group!important}
+.farley-radio-table tr,.farley-radio-table tr.farley-radio-row{display:table-row!important;flex-direction:initial!important;align-items:initial!important;gap:0!important;padding:0!important}
+.farley-radio-table td{display:table-cell!important;min-width:0!important}
+.farley-radio-table th,.farley-radio-table th.farley-question-label{display:table-cell!important;min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+.farley-radio-table .farley-radio-cell{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+.farley-radio-table th:first-child{width:28%!important}
+.farley-radio-table th:not(:first-child),.farley-radio-table td{width:9%!important}
 </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
