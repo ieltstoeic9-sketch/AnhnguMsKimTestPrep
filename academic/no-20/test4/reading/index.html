@@ -1805,7 +1805,7 @@ function nav(){
   return '<div class="nav-part"><button class="nav-part-title '+(state.section===i?'current':'')+'" type="button" data-section-jump="'+i+'">Passage '+(i+1)+'</button><div class="nav-passage-layout"><div class="nav-part-buttons">'+buttons.join('')+'</div></div></div>';
  }).join('');
 }
-// Test 4 Matching Headings Q28–33 — Drag Only / Move / Replace / Return, no duplicates.
+// Test 4 Matching People: Drag Only / Move / Replace / Return, UNIQUE letters per group.
 function headingEditable(){return state.started&&!state.done&&!reviewRecord&&!REVIEW_ATTEMPT_ID;}
 function updateHeadingWithoutJump(update){
  const leftTop=$('left').scrollTop,rightTop=$('right').scrollTop,pageX=window.scrollX,pageY=window.scrollY;
@@ -1818,7 +1818,13 @@ function assignHeading(q,id,fromQ=null){
  const cat=headingCategory(q),choices=['A','B','C','D','E'];
  if(!choices.includes(id)||(fromQ!==null&&headingCategory(fromQ)!==cat))return;
  updateHeadingWithoutJump(()=>{
-  // Repeated names are allowed in this Matching People question type.
+  // Each letter can be used ONCE within its own Matching People group.
+  // If a used letter is dropped elsewhere, MOVE it and free its previous slot.
+  // Q23–26 and Q32–36 have independent answer banks.
+  const first=cat===1?23:32,last=cat===1?26:36;
+  for(let n=first;n<=last;n++){
+   if(n!==q&&String(state.answers[n]||'').trim().toUpperCase()===id)delete state.answers[n];
+  }
   if(fromQ!==null&&fromQ!==q)delete state.answers[fromQ];
   state.answers[q]=id;activeQuestion=q;
  });
