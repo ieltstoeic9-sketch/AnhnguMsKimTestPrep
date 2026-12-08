@@ -368,6 +368,28 @@ body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!im
 .matching-group#match-part3 .match-row:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-19px;font-size:17px;color:#53657a;pointer-events:none}
 .note.question-notes h4{margin:16px 0 6px;color:#27384b;font-weight:750}
 .note.question-notes li{margin:8px 0;line-height:1.75}
+
+/* No.19 Test 3 Q26–30: faithful five-box vertical flowchart from the supplied original. */
+#match-part3 .match-layout{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
+#match-part3 .match-answer-column{order:0!important;width:100%!important;max-width:560px!important;margin:0 auto 8px!important}
+#match-part3 .match-answer-column h4{display:none!important}
+#match-part3 .match-bank{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px 12px!important;border:1px solid #a7adb7;padding:12px 14px;background:#fff!important}
+#match-part3 .match-question-column{order:1!important;width:100%!important;min-width:0!important}
+#match-part3 .match-question-column>h4{display:none!important}
+#match-part3 .match-rows{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;max-width:840px!important;margin:0 auto!important;width:100%!important}
+#match-part3 .flow-box{border:1px solid #899099;background:#fff;padding:14px 16px;min-height:58px;box-sizing:border-box;width:100%;border-radius:0;}
+#match-part3 .flow-box .match-row{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:7px!important;border:0!important;padding:0!important;margin:0!important;min-height:0!important;font-size:15px!important;line-height:1.5!important;position:static!important}
+#match-part3 .flow-box .match-row::after{content:none!important}
+#match-part3 .flow-box .match-num{display:none!important}
+#match-part3 .flow-box .match-prompt{display:inline!important;padding:0!important;white-space:normal!important;flex:0 1 auto!important;font-size:15px!important;line-height:1.6!important}
+#match-part3 .flow-box .match-slot{display:inline-flex!important;grid-column:auto!important;flex:0 0 135px!important;min-height:31px!important;padding:3px 8px!important;border:0!important;border-bottom:2px dashed #76869a!important;border-radius:0!important;background:#f8faff!important;vertical-align:middle!important;align-items:center!important;justify-content:center!important;font-size:13px!important;text-align:center!important}
+#match-part3 .flow-box .match-slot.filled{background:#e5efff!important;border-bottom-color:#23548b!important}
+#match-part3 .flow-box p{padding:0;margin:0 0 4px;line-height:1.6;font-size:15px}
+#match-part3 .flow-box p:last-child{margin-bottom:0}
+#match-part3 .flow-arrow{font-size:38px;font-family:Arial,sans-serif;font-weight:400;line-height:37px;min-height:43px;display:flex;justify-content:center;align-items:center;color:#444}
+#match-part3 .flow-answer-number{font-weight:800;color:#153858;margin-right:3px}
+#examBody.split-review #match-part3 .match-answer-column{display:none!important}
+@media(max-width:650px){#match-part3 .match-bank{grid-template-columns:1fr!important}#match-part3 .flow-box{padding:11px 9px}#match-part3 .flow-box .match-row,#match-part3 .flow-box .match-prompt,#match-part3 .flow-box p{font-size:13px!important}#match-part3 .flow-box .match-slot{flex-basis:110px!important}#match-part3 .flow-arrow{font-size:30px;min-height:34px;line-height:30px}}
 </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
@@ -801,6 +823,42 @@ function buildMatch(partNum){
    });
    rows.append(row);
  });
+
+ // Original question paper: 5 vertically stacked boxes, with Q28 and Q29 inside supporting steps.
+ if(partNum===3){
+   const texts={
+     26:'Choose mice which are all the same',
+     27:'Divide the mice into two groups, each with a different',
+     28:'Feed group B the same, but also sugar contained in',
+     29:'Place them in a weighing chamber to prevent',
+     30:'Do all necessary'
+   };
+   const ending={26:'.',27:'.',28:'.',29:'.',30:'.'};
+   const originalRows={};
+   [26,27,28,29,30].forEach(n=>{
+     originalRows[n]=rows.querySelector('#q'+n);
+     originalRows[n].querySelector('.match-prompt').textContent=texts[n];
+     const number=document.createElement('strong');number.className='flow-answer-number';number.textContent=n+' ';
+     originalRows[n].querySelector('.match-slot').before(number);
+     const end=document.createElement('span');end.textContent=' '+ending[n];
+     originalRows[n].append(end);
+   });
+   rows.replaceChildren();
+   [26,27,28,29,30].forEach((n,i)=>{
+     if(i){const arrow=document.createElement('div');arrow.className='flow-arrow';arrow.textContent='↓';arrow.setAttribute('aria-hidden','true');rows.append(arrow)}
+     const box=document.createElement('div');box.className='flow-box';
+     if(n===28){
+       const a=document.createElement('p');a.textContent='Put each group in a separate cage.';
+       const b=document.createElement('p');b.textContent='Feed group A commercial mouse food.';
+       box.append(a,b);
+     }
+     if(n===29){
+       const a=document.createElement('p');a.textContent='Take measurements using an electronic scale.';
+       box.append(a);
+     }
+     box.append(originalRows[n]);rows.append(box);
+   });
+ }
  updateMatchBank(partNum);
 }
 function assignMatch(p,n,letter){
