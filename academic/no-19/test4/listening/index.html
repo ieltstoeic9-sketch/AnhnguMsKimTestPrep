@@ -787,8 +787,7 @@ function buildMatch(partNum){
  const questionColumn=document.createElement('div');questionColumn.className='match-question-column';
  const answerColumn=document.createElement('div');answerColumn.className='match-answer-column';
  const questionHeading=document.createElement('h4');questionHeading.textContent=originalHeading?.textContent||'Questions';
- const answerHeading=document.createElement('h4');answerHeading.textContent='Answer choices · Drag';
- questionColumn.append(questionHeading,rows);answerColumn.append(answerHeading,bank);
+ questionColumn.append(questionHeading,rows);answerColumn.append(bank);
  if(originalHeading)originalHeading.remove();host.querySelector('h3')?.after(layout);layout.append(questionColumn,answerColumn);
  const letters='ABCDEFGHI';
  obj.options.forEach((label,index)=>{
