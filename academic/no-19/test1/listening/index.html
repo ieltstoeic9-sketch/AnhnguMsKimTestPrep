@@ -896,7 +896,7 @@ $('submitBtn').addEventListener('click',()=>{if(started&&!submitted&&confirm('Su
    const range=sel.getRangeAt(0),root=range.commonAncestorContainer;
    const elem=root.nodeType===1?root:root.parentElement;
    const container=elem?.closest('.exam-part');
-   if(!container||!container.classList.contains('active')||elem.closest('.script-zone, .score-details, label, button, input, select, textarea')){chosen=null;hideToolbar();return;}
+   if(!container||!container.classList.contains('active')||elem.closest('.script-zone, .score-details, button, input, select, textarea')){chosen=null;hideToolbar();return;}
    chosen=range.cloneRange();const r=range.getBoundingClientRect();
    toolbar.style.left=Math.max(10,Math.min(innerWidth-toolbar.offsetWidth-20,r.left))+'px';
    toolbar.style.top=Math.max(10,r.top-44)+'px';toolbar.style.display='block';
