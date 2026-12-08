@@ -363,39 +363,33 @@ body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!im
 .lesson-table [data-blank] input{max-width:100%}
 @media(max-width:620px){.lesson-table{font-size:12px}.lesson-table th,.lesson-table td{padding:6px 4px}}
 
-/* No.19 Test 4 flowchart: retain MASTER bank/drop behavior and visible step progression. */
-.matching-group#match-part3 .match-row{position:relative;margin-bottom:15px}
-.matching-group#match-part3 .match-row:not(:last-child)::after{content:'↓';position:absolute;left:50%;bottom:-19px;font-size:17px;color:#53657a;pointer-events:none}
-.note.question-notes h4{margin:16px 0 6px;color:#27384b;font-weight:750}
-.note.question-notes li{margin:8px 0;line-height:1.75}
-
-/* No.19 Test 4 Q26–30: faithful five-box vertical flowchart from the supplied original. */
-#match-part3 .match-layout{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:stretch!important}
-#match-part3 .match-answer-column{order:0!important;width:100%!important;max-width:560px!important;margin:0 auto 8px!important}
-#match-part3 .match-answer-column h4{display:none!important}
-#match-part3 .match-bank{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px 12px!important;border:1px solid #a7adb7;padding:12px 14px;background:#fff!important}
-#match-part3 .match-question-column{order:1!important;width:100%!important;min-width:0!important}
-#match-part3 .match-question-column>h4{display:none!important}
-#match-part3 .match-rows{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;max-width:840px!important;margin:0 auto!important;width:100%!important}
-#match-part3 .flow-box{border:1px solid #899099;background:#fff;padding:14px 16px;min-height:58px;box-sizing:border-box;width:100%;border-radius:0;}
-#match-part3 .flow-box .match-row{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:7px!important;border:0!important;padding:0!important;margin:0!important;min-height:0!important;font-size:15px!important;line-height:1.5!important;position:static!important}
-#match-part3 .flow-box .match-row::after{content:none!important}
-#match-part3 .flow-box .match-num{display:none!important}
-#match-part3 .flow-box .match-prompt{display:inline!important;padding:0!important;white-space:normal!important;flex:0 1 auto!important;font-size:15px!important;line-height:1.6!important}
-#match-part3 .flow-box .match-slot{display:inline-flex!important;grid-column:auto!important;flex:0 0 135px!important;min-height:31px!important;padding:3px 8px!important;border:0!important;border-bottom:2px dashed #76869a!important;border-radius:0!important;background:#f8faff!important;vertical-align:middle!important;align-items:center!important;justify-content:center!important;font-size:13px!important;text-align:center!important}
-#match-part3 .flow-box .match-slot.filled{background:#e5efff!important;border-bottom-color:#23548b!important}
-#match-part3 .flow-box p{padding:0;margin:0 0 4px;line-height:1.6;font-size:15px}
-#match-part3 .flow-box p:last-child{margin-bottom:0}
-#match-part3 .flow-arrow{font-size:38px;font-family:Arial,sans-serif;font-weight:400;line-height:37px;min-height:43px;display:flex;justify-content:center;align-items:center;color:#444}
-#match-part3 .flow-answer-number{font-weight:800;color:#153858;margin-right:3px}
-#examBody.split-review #match-part3 .match-answer-column{display:none!important}
-@media(max-width:650px){#match-part3 .match-bank{grid-template-columns:1fr!important}#match-part3 .flow-box{padding:11px 9px}#match-part3 .flow-box .match-row,#match-part3 .flow-box .match-prompt,#match-part3 .flow-box p{font-size:13px!important}#match-part3 .flow-box .match-slot{flex-basis:110px!important}#match-part3 .flow-arrow{font-size:30px;min-height:34px;line-height:30px}}
+/* No.19 Test 4 Q26-30: MATCHING locations, not a flowchart. */
+#match-part3 .match-layout{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)!important;gap:14px!important;align-items:start!important}
+#match-part3 .match-question-column{order:1!important;min-width:0!important;width:auto!important}
+#match-part3 .match-answer-column{order:2!important;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important}
+#match-part3 .match-rows{display:grid!important;gap:8px!important;width:100%!important;max-width:none!important;margin:0!important}
+#match-part3 .match-row{display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;gap:4px 8px!important;margin:0!important;padding:5px 0!important;position:static!important;min-height:0!important;border:0!important}
+#match-part3 .match-row::after{content:none!important;display:none!important}
+#match-part3 .match-num{display:block!important;grid-column:1!important;padding:8px 0 0!important}
+#match-part3 .match-prompt{display:block!important;grid-column:2!important;padding:7px 0 0!important;white-space:normal!important}
+#match-part3 .match-slot{display:flex!important;grid-column:2!important;width:100%!important;min-height:40px!important;align-items:center!important;border-radius:7px!important;flex:none!important}
+#match-part3 .match-answer-column h4{display:block!important}
+#match-part3 .match-question-column h4{display:block!important}
+#match-part3 .match-bank{display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;border:0!important}
+#match-part3 .match-bank .match-item{width:100%!important}
+@media(max-width:560px){#match-part3 .match-layout{grid-template-columns:minmax(0,1fr)!important}#match-part3 .match-answer-column{order:2!important}}
 
 /* No.19 Test4: Q15–18 repeatable matching; Q26–30 unique-answer drag bank. */
 .note.question-notes h4{margin:16px 0 6px;color:#27384b;font-weight:750}
 .note.question-notes li{margin:8px 0;line-height:1.75}
 #match-part2 .match-item{min-height:39px}
 #match-part2 .match-bank::after{content:'A–C may be used more than once';display:block;font-size:12px;color:#607287;padding-top:5px}
+
+/* No.19 Test4: stable 4-column Responsibilities table */
+.lesson-table{table-layout:fixed!important;width:100%!important;}
+.lesson-table th:first-child,.lesson-table th:nth-child(2),.lesson-table th:nth-child(3),.lesson-table th:nth-child(4){width:auto!important;}
+.lesson-table th,.lesson-table td{white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;vertical-align:middle!important;}
+.lesson-table td [data-blank],.lesson-table td input{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
 </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
@@ -538,7 +532,7 @@ body[data-listening-mode="review"] #navFixed{position:fixed;bottom:0;left:0;righ
 <li>See Tiffany in HR:<ul><li>to give <span data-blank="3"></span> number</li><li>to collect <span data-blank="4"></span></li></ul></li>
 <li>Location of HR office: on <span data-blank="5"></span> floor</li><li>Supervisor’s mobile number: <span data-blank="6"></span></li></ul></div>
 <p class="partnote" style="margin-top:18px">Questions 7–10 · Complete the table below.</p><p class="partnote">Write <strong>ONE WORD ONLY</strong> for each answer.</p>
-<div class="note question-notes"><h3>Responsibilities</h3><table class="lesson-table"><thead><tr><th></th><th>Task 1</th><th>Task 2</th><th>Notes</th></tr></thead><tbody>
+<div class="note question-notes"><table class="lesson-table"><colgroup><col style="width:20%"><col style="width:25%"><col style="width:30%"><col style="width:25%"></colgroup><thead><tr><th></th><th>Task 1</th><th>Task 2</th><th>Notes</th></tr></thead><tbody>
 <tr><th>Bakery section</th><td>Check sell-by dates</td><td>Change price labels</td><td>Use <span data-blank="7"></span> labels</td></tr>
 <tr><th>Sushi takeaway counter</th><td>Re-stock with <span data-blank="8"></span> boxes if needed</td><td>Wipe preparation area and clean the sink</td><td>Do not clean any knives</td></tr>
 <tr><th>Meat and fish counters</th><td>Clean the serving area, including the weighing scales</td><td>Collect <span data-blank="9"></span> for the fish from the cold-room</td><td>Must wear special <span data-blank="10"></span></td></tr>
@@ -823,7 +817,7 @@ function buildMatch(partNum){
    assignMatch(partNum,payload.question,'');
  });
  Object.entries(obj.questions).forEach(([num,label])=>{
-   const n=Number(num),row=document.createElement('div');row.className='match-row'+(partNum===3?' flowchart-step':'');row.id='q'+n;
+   const n=Number(num),row=document.createElement('div');row.className='match-row';row.id='q'+n;
    row.innerHTML='<span class="match-num">'+n+'</span><span class="match-prompt"></span><div class="match-slot" data-match-slot="'+n+'" aria-label="Answer for question '+n+'"></div>';
    row.querySelector('.match-prompt').textContent=label;const slot=row.querySelector('.match-slot');
    slot.addEventListener('click',()=>{if(submitted)goToEvidence(n)});
