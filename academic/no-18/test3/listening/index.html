@@ -376,7 +376,9 @@ body[data-listening-mode="review"] mark.ev.evidence-active{background:#badcff!im
 .lesson-table th:first-child,.lesson-table th:nth-child(2),.lesson-table th:nth-child(3),.lesson-table th:nth-child(4){width:auto!important;}
 .lesson-table th,.lesson-table td{white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;vertical-align:middle!important;}
 .lesson-table td [data-blank],.lesson-table td input{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
-.survey-notes{display:grid;grid-template-columns:minmax(130px,44%) minmax(0,1fr);gap:8px 14px;padding:8px 12px}.survey-notes dt{font-weight:650}.survey-notes dd{margin:0;min-width:0}.matching-group .match-layout{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:14px}.matching-group .match-answer-column{order:2;min-width:0}.matching-group .match-question-column{order:1;min-width:0}@media(max-width:560px){.matching-group .match-layout{grid-template-columns:1fr}} </style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
+.survey-notes{display:grid;grid-template-columns:minmax(130px,44%) minmax(0,1fr);gap:8px 14px;padding:8px 12px}.survey-notes dt{font-weight:650}.survey-notes dd{margin:0;min-width:0}.matching-group .match-layout{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:14px}.matching-group .match-answer-column{order:2;min-width:0}.matching-group .match-question-column{order:1;min-width:0}@media(max-width:560px){.matching-group .match-layout{grid-template-columns:1fr}} 
+#examBody.split-review .review-left-pane .inline-question-number, #examBody.split-review .review-left-pane .qcard, #examBody.split-review .review-left-pane .match-row {cursor:pointer}
+</style><link href="../../../../assets/ielts-shared-header.css" rel="stylesheet"/><style>
 /* Ms Kim IELTS listening: mode-aware header, no modifications to question UI */
 body[data-listening-mode="intro"] > .mskim-ielts-header{display:block}
 body[data-listening-mode="practice"] > .mskim-ielts-header,body[data-listening-mode="exam"] > .mskim-ielts-header,body[data-listening-mode="review"] > .mskim-ielts-header{display:none!important}
@@ -809,7 +811,29 @@ function enableSplitReview(){
  const storage=document.createElement('div');storage.id='splitStorage';storage.style.display='none';
  Array.from(body.querySelectorAll(':scope > .exam-part')).forEach(el=>{splitCache[el.dataset.part]=el;storage.append(el)});
  body.append(storage,splitLeft,splitRight);addReviewResizer();body.insertBefore(splitResizer,splitRight);
- splitLeft.addEventListener('click',e=>{const specific=e.target.closest('[data-pair-evidence]');if(specific){goToEvidence(Number(specific.dataset.pairEvidence));return;}const q=e.target.closest('[id^="q"]');if(q){const n=Number(q.id.slice(1));if(n>0)goToEvidence(n)}});
+ // Review: clicking any visible question number, gap, option, or question row
+ // navigates to that question's precise script evidence without changing answers.
+ splitLeft.addEventListener('click',e=>{
+   if(!submitted)return;
+   const target=e.target;
+   const specific=target.closest('[data-pair-evidence]');
+   if(specific){goToEvidence(Number(specific.dataset.pairEvidence),true);return;}
+   const numbered=target.closest('.inline-question-number');
+   if(numbered){
+     const n=Number(numbered.textContent.trim());
+     if(n>=1&&n<=40){goToEvidence(n);return;}
+   }
+   const q=target.closest('[id^="q"]');
+   if(q){const n=Number(q.id.slice(1));if(n>=1&&n<=40){goToEvidence(n);return;}}
+   // Some formatted notes have the bold number outside the actual input field.
+   // Let clicking the surrounding note/table row jump to its closest question.
+   const container=target.closest('li, .job-row, tr');
+   if(container){
+     const found=container.querySelector('.inline-question-number, [id^="q"]');
+     const n=found?.classList.contains('inline-question-number')?Number(found.textContent.trim()):Number(found?.id.slice(1));
+     if(n>=1&&n<=40)goToEvidence(n);
+   }
+ });
  renderSplitPart(part);
 }
 function renderSplitPart(p){
@@ -949,19 +973,27 @@ function paintFeedback(){document.querySelectorAll('.farley-radio-row').forEach(
 // Clicking the SHARED question Q21–22 or Q23–24 highlights BOTH evidence spans.
 // Clicking an individual answer/evidence row still focuses its own span.
 function goToEvidence(n,individual=false){
-  setPart(Math.ceil(n/10));
-  requestAnimationFrame(()=>{
-    const group=n===11||n===12?[11,12]:n===13||n===14?[13,14]:n===21||n===22?[21,22]:n===23||n===24?[23,24]:[n];
-    const targets=(individual?[n]:group).map(k=>$('evidence-q'+k)).filter(Boolean);
-    if(!targets.length)return;
-    document.querySelectorAll('.evidence-active').forEach(x=>x.classList.remove('evidence-active'));
-    targets.forEach(el=>el.classList.add('evidence-active'));
-    // The earliest span is the group scroll target; both remain emphasized while scrolling.
-    const anchor=individual?targets[0]:targets[0];
-    const pane=document.querySelector('.review-right-pane');
-    if(pane) pane.scrollTo({top:anchor.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-110,behavior:'smooth'});
-    else anchor.scrollIntoView({behavior:'smooth',block:'center'});
-  });
+ if(!submitted||!Number.isInteger(n)||n<1||n>40)return;
+ const wantedPart=Math.ceil(n/10);
+ setPart(wantedPart);
+ // Reparenting script nodes during Part changes must finish before measuring offsets.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const pane=splitRight||document.querySelector('.review-right-pane');
+   if(!pane)return;
+   const group=n===11||n===12?[11,12]:n===13||n===14?[13,14]:n===21||n===22?[21,22]:n===23||n===24?[23,24]:[n];
+   const ids=individual?[n]:group;
+   const targets=ids.map(k=>document.getElementById('evidence-q'+k))
+     .filter(el=>el&&pane.contains(el));
+   if(!targets.length)return;
+   document.querySelectorAll('.evidence-active').forEach(el=>el.classList.remove('evidence-active'));
+   targets.forEach(el=>el.classList.add('evidence-active'));
+   const anchor=targets[0];
+   const paneRect=pane.getBoundingClientRect();
+   const anchorRect=anchor.getBoundingClientRect();
+   // Calculate in the right pane's own scroll coordinates, NOT page coordinates.
+   const desired=pane.scrollTop+anchorRect.top-paneRect.top-76;
+   pane.scrollTop=Math.max(0,desired);
+ }));
 }
 function answerReview(){for(let p=1;p<=4;p++){$('scriptPart'+p).style.display='block'}}
 function escapeHTML(str){return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
