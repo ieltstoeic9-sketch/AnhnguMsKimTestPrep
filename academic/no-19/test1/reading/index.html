@@ -946,6 +946,17 @@ body.reading-active #right input[type="text"],
 body.reading-active #right textarea {
   cursor:text!important;
 }
+
+/* AC No.19 Test 1 — Passage 3 answer choices in regular weight only.
+   Question numbers, section headings and Review correctness styling are unchanged. */
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 27 to 30"] .answers label :is(strong,b,span),
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 31 to 36"] .heading-bank .heading-option :is(strong,b),
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 31 to 36"] .heading-bank .heading-option,
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 31 to 36"] .heading-slot-text :is(strong,b),
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 31 to 36"] .heading-slot-text,
+body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 37 to 40"] .answers label span {
+  font-weight:400!important;
+}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
