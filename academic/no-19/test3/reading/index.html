@@ -999,6 +999,52 @@ body.review-active #right .two-letter-review-results{cursor:default}
 #right .test19t2-sentence-row{display:flex!important;align-items:flex-start;gap:12px!important;}
 #right .test19t2-sentence-text{min-width:0;flex:1;margin:0;}
 #right .answer-bank-matching .heading-slot{max-width:100%;min-width:145px;}
+
+/* AC No.19 T3 correction — restore Matching questions and regular MC options. */
+/* Earlier MASTER CSS hid .qhead inside matching banks. This test prints full
+   Q23–26 expert statements and Q31–34 sentence stems beside each drop slot. */
+#right .answer-bank-matching .matching-questions .question .qhead {
+  display:flex !important;
+  align-items:flex-start;
+  gap:8px;
+  flex-wrap:nowrap;
+  width:100%;
+  min-width:0;
+  margin:0 0 7px;
+}
+#right .answer-bank-matching .matching-questions .question .qhead .qnum {
+  display:inline-flex;
+  min-width:34px;
+  width:34px;
+  flex:0 0 34px;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  word-break:keep-all;
+  overflow-wrap:normal;
+}
+#right .answer-bank-matching .matching-questions .question .qhead p {
+  display:block;
+  min-width:0;
+  flex:1;
+  margin:0;
+  font-weight:400;
+  line-height:1.55;
+  overflow-wrap:break-word;
+}
+#right .answer-bank-matching .matching-questions .question .heading-slot {
+  margin:5px 0 11px 42px;
+  width:calc(100% - 42px);
+  max-width:calc(100% - 42px);
+  min-width:0;
+  box-sizing:border-box;
+}
+/* Options for Multiple Choice Q27–30 are not bold. */
+#right .vertical-options label,
+#right .vertical-options label strong,
+#right .vertical-options label .choice-highlight-text {
+  font-weight:400 !important;
+}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
