@@ -978,6 +978,9 @@ import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.6.0/fire
 import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 const DATA=JSON.parse(document.getElementById('testData').textContent),qs=DATA.questions,mc=DATA.mc;
 const HEADING_IDS=['A','B','C','D','E','F','G','H','I','J','K'];
+const $=id=>document.getElementById(id),state={answers:{},flags:{},highlights:{},section:0,mode:null,deadline:null,startedAt:null,submissionId:null,started:false,done:false,submitting:false,confirmed:false},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let timerHandle=null;
+const FIREBASE_RESULTS_URL='https://script.google.com/macros/s/AKfycbzBlbma_M2UlfdYVAFr9LMA4Av91VqD1PNPRK527UdzTN2BLzfojdxUEB-ERs6zeJ9eAQ/exec';
 const TEST_ID='ac-no19-test2-reading';
 const OFFICIAL_KEY_REGISTERED=true; // Server-side published definition required before live submissions.
 const STORE_KEY='kim_reading_ac19_test2_v2';
