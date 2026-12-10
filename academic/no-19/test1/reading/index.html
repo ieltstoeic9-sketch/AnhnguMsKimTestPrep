@@ -1305,6 +1305,18 @@ function markPreciseEvidence(paragraph,item){
     if(best&&score>=Math.min(2,words.length))ranges.push({start:best.start,end:best.end});
   }
   if(!ranges.length)return [];
+  // Exact evidence snippets may be just 3–8 words. Highlight the COMPLETE
+  // sentence that supports the answer, rather than an isolated substring.
+  // If the verified quote crosses two sentences, retain both sentences.
+  const sentences=evidenceSentences(raw);
+  const expanded=[];
+  for(const r of ranges){
+    const crossing=sentences.filter(s=>s.end>r.start&&s.start<r.end);
+    if(crossing.length){
+      expanded.push({start:crossing[0].start,end:crossing[crossing.length-1].end});
+    }else expanded.push(r);
+  }
+  ranges.splice(0,ranges.length,...expanded);
   ranges.sort((a,b)=>a.start-b.start);
   const merged=[];
   for(const r of ranges){
@@ -1322,6 +1334,29 @@ function markPreciseEvidence(paragraph,item){
   }
   return spans.reverse();
 }
+
+/** Review-only: use the question's exact meaningful words when they also occur
+ * in the VERIFIED passage excerpt. Never attempt to highlight absent words. */
+function reviewEvidenceKeywords(item, q, highlighted){
+  const original=evidenceKeywords(item).filter(k=>k.length>=3);
+  const text=highlighted.map(el=>el.textContent||'').join(' ');
+  const questionNode=document.querySelector('#q'+q+' .qhead p');
+  const questionText=questionNode?.textContent || (typeof qs!=='undefined'&&typeof qs[q]==='string'?qs[q]:'');
+  const excluded=new Set(('which what where when whose whom that those these this there their they them then than with from into under over after before during about through using used have been being would could should might must does done doing each also most more some many such only both following information statements statement question questions passage reading writer mention mentioned matching correct answer answers choose two letter letters option according regard regarded regarding people person').split(' '));
+  const normal=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\u2018\u2019]/g,"'");
+  const words=normal(questionText).match(/[a-z]{4,}/g)||[];
+  const candidate=[...new Set(words)].filter(w=>!excluded.has(w));
+  const present=w=>new RegExp('(^|[^a-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^a-z])','i').test(normal(text));
+  const matched=candidate.filter(present).slice(0,6);
+  // Evidence may paraphrase a question; add a few informative words from the
+  // server-verified quote if needed, rather than guessing synonyms.
+  const evidenceWords=[...new Set(normal(item.evidence||'').match(/[a-z]{6,}/g)||[])]
+    .filter(w=>!excluded.has(w)&&present(w));
+  const covered=normal(original.join(' '));
+  const extra=evidenceWords.filter(w=>!covered.includes(w)&&!matched.includes(w)).slice(0,3);
+  return [...new Set([...original,...matched,...extra])];
+}
+
 function selectReviewEvidence(q){
   if(!reviewRecord)return;
   const item=reviewRecord.answers.find(a=>Number(a.question)===q);
@@ -1351,7 +1386,7 @@ function selectReviewEvidence(q){
     const paragraph=findEvidenceParagraph(evidenceItem);
     if(!paragraph)continue;
     const highlighted=markPreciseEvidence(paragraph,evidenceItem);
-    highlighted.forEach(el=>emphasizeKeywords(el,evidenceKeywords(evidenceItem).filter(w=>w.length>=3)));
+    highlighted.forEach(el=>emphasizeKeywords(el,reviewEvidenceKeywords(evidenceItem,Number(evidenceItem.question),highlighted)));
     spans.push(...highlighted);
   }
   if(!spans.length)return;
