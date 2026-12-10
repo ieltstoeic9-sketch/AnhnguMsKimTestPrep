@@ -957,6 +957,12 @@ body.reading-active:not(.review-active) #right .academic-question-group[aria-lab
 body.reading-active:not(.review-active) #right .academic-question-group[aria-label="Questions 37 to 40"] .answers label span {
   font-weight:400!important;
 }
+
+/* AC No.19 T1 — Review: CLICK the two-question heading to reveal BOTH evidence quotes. */
+body.review-active #right .academic-group-heading[data-review-pair]{cursor:pointer;user-select:none}
+body.review-active #right .academic-group-heading[data-review-pair]:hover{background:#d9e9f8}
+body.review-active #right .academic-group-heading[data-review-pair]:focus-visible{outline:2px solid #397aa8;outline-offset:2px}
+body.review-active #right .two-letter-review-results{cursor:default}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1651,7 +1657,16 @@ const ACADEMIC_GROUP_INSTRUCTIONS={
  31:{end:36,lines:['Complete the summary using the list of phrases, <b>A–J</b>, below.']},
  37:{end:40,lines:['Do the following statements agree with the claims of the writer in Reading Passage 3?','<b>YES</b> — if the statement agrees with the claims of the writer','<b>NO</b> — if the statement contradicts the claims of the writer','<b>NOT GIVEN</b> — if it is impossible to say what the writer thinks about this']}
 };
-function groupInstructions(first){const g=ACADEMIC_GROUP_INSTRUCTIONS[first];return g?'<div class="academic-group-heading"><strong>Questions '+first+'–'+g.end+'</strong></div><div class="academic-group-directions">'+g.lines.map(l=>'<p>'+l+'</p>').join('')+'</div>':'';}
+function groupInstructions(first){
+ const g=ACADEMIC_GROUP_INSTRUCTIONS[first];
+ if(!g)return '';
+ // Review only: the printed Questions 20–21 / 22–23 heading is the
+ // evidence-navigation control, never the result/correct-answer panel.
+ const pairHeading=reviewRecord&&(first===20||first===22)
+   ?' data-review-pair="'+first+'" role="button" tabindex="0" aria-label="Questions '+first+'–'+g.end+': show both supporting evidence passages" title="Click to locate both supporting evidence passages"'
+   :'';
+ return '<div class="academic-group-heading"'+pairHeading+'><strong>Questions '+first+'–'+g.end+'</strong></div><div class="academic-group-directions">'+g.lines.map(l=>'<p>'+l+'</p>').join('')+'</div>';
+}
 
 const bookmarkSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z" stroke-linejoin="round"/></svg>';
 function bookmarkButton(q){
@@ -2053,9 +2068,24 @@ $('workspace').addEventListener('click',e=>{
 $('right').addEventListener('focusin',e=>{const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)))});
 $('workspace').addEventListener('click',e=>{
   if(!reviewRecord)return;
-  const group=e.target.closest('.two-letter-group');
-  if(group){activateQuestion(Number(group.dataset.twoFirst));return;}
-  const q=e.target.closest('[id^="q"]');if(q)activateQuestion(Number(q.id.slice(1)));
+  // Click the QUESTIONS 20–21 / 22–23 heading, not the marked results.
+  const heading=e.target.closest('[data-review-pair]');
+  if(heading&&$('right').contains(heading)){
+    activateQuestion(Number(heading.dataset.reviewPair));
+    return;
+  }
+  // Choose TWO is one shared question: do not make option/result clicks
+  // act as evidence-navigation controls.
+  if(e.target.closest('.two-letter-group'))return;
+  const q=e.target.closest('[id^="q"]');
+  if(q)activateQuestion(Number(q.id.slice(1)));
+});
+$('right').addEventListener('keydown',e=>{
+  if(!reviewRecord||!['Enter',' '].includes(e.key))return;
+  const heading=e.target.closest('[data-review-pair]');
+  if(!heading)return;
+  e.preventDefault();
+  activateQuestion(Number(heading.dataset.reviewPair));
 });
 
 $('numbers').addEventListener('click',e=>{
