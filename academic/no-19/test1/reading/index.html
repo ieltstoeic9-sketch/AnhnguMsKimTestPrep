@@ -914,6 +914,24 @@ body.review-active #right .two-letter-review-item{padding:11px 0;border-top:1px 
 body.review-active #right .two-letter-review-item:first-child{border-top:0;padding-top:0}
 body.review-active #right .two-letter-review-item .evidence-explanation-label{margin:8px 0 4px}
 body.review-active #right .two-letter-review-results .review-evidence-detail.hidden{display:none!important}
+
+/* AC19 T1 · resilient Highlight and Exam fullscreen interruption overlay. */
+#workspace .student-keyword-highlight{background:#fff29a!important;color:inherit!important;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#workspace .floating-highlight{z-index:6000}
+#workspace .exam-lock{z-index:9000;inset:0;position:fixed}
+#workspace .exam-lock.hidden{display:none!important}
+#workspace .exam-lock-card{max-height:90dvh;overflow-y:auto}
+#workspace:fullscreen .exam-lock{position:fixed;inset:0}
+@media(max-width:600px){#workspace .exam-lock-card{padding:17px}}
+/* No.19 Test 1 answer-option highlight — immutable text only. */
+/* No.19 Test 1: native text selection inside radio/checkbox choices. */
+#right .choice-highlight-text,
+#right .answers label span[data-highlight-target],
+#right .two-letter-stem,
+#right .academic-group-directions p { user-select:text!important; -webkit-user-select:text!important; cursor:text; }
+#right .two-letter-options label,
+#right .vertical-options label { user-select:text; -webkit-user-select:text; }
+#right .choice-highlight-text {display:inline;min-width:0;overflow-wrap:anywhere;}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -967,19 +985,27 @@ function examRunning(){return state.started&&!state.done&&state.mode==='exam'&&!
 function examFullscreenPresent(){return document.fullscreenElement===$('workspace');}
 function setExamLocked(locked){
   const lock=$('examLock');lock.classList.toggle('hidden',!locked);
-  if(locked)hideHighlightPopup();
+  lock.setAttribute('aria-hidden',String(!locked));
+  // The lock is a sibling of the content: disable both keyboard and pointer
+  // interactions until the student explicitly returns to fullscreen.
+  for(const id of ['split','numbers','submit','finish'])$(id).inert=locked;
+  if(locked){
+    hideHighlightPopup();
+    if(document.activeElement && $('workspace').contains(document.activeElement) && !lock.contains(document.activeElement)){
+      document.activeElement.blur();
+    }
+  }
 }
 function syncExamFullscreen(){
   if(!examRunning()){setExamLocked(false);return;}
   if(!examFullscreenPresent())setExamLocked(true);
-  // When fullscreen is restored, only the explicit return action clears an interruption.
 }
 function requestExamFullscreen(){
   if(!examRunning())return;
   if(examFullscreenPresent()){setExamLocked(false);return;}
   setExamLocked(true);
   const el=$('workspace');
-  if(!el.requestFullscreen)return;
+  if(!el.requestFullscreen){setExamLocked(true);return;}
   try{
     const result=el.requestFullscreen();
     if(result&&typeof result.then==='function')result.then(()=>{if(examFullscreenPresent())setExamLocked(false)}).catch(()=>setExamLocked(true));
@@ -998,6 +1024,16 @@ window.addEventListener('blur',()=>{if(examRunning())setExamLocked(true)});
 window.addEventListener('focus',()=>{
   if(examRunning()&&!examFullscreenPresent())setExamLocked(true);
 });
+// A fullscreen exit is browser-controlled (Esc cannot be disabled by a page).
+// Lock on interruption; keep the original deadline ticking in the background.
+document.addEventListener('keydown',e=>{
+  if(!examRunning())return;
+  if(e.key==='Escape' && !examFullscreenPresent())setExamLocked(true);
+  if(!$('examLock').classList.contains('hidden') && e.key!=='Tab'){
+    const restore=$('returnFullscreen');
+    if(e.target!==restore){e.preventDefault();e.stopPropagation();}
+  }
+},true);
 $('resume').addEventListener('click',()=>{
   if(!authUser||!pendingSession||REVIEW_ATTEMPT_ID)return;
   Object.assign(state,pendingSession);activeQuestion=Number(state.activeQuestion)||rng(state.section)[0];pendingSession=null;if(!['exam','practice'].includes(state.mode))state.mode='practice';
@@ -1529,7 +1565,7 @@ async function submitTest(reason='manual'){
  if(REVIEW_ATTEMPT_ID||!state.started||state.submitting||state.confirmed)return;
  if(!authUser){$('notice').textContent='Please sign in before submitting.';return}
  if(reason==='manual'&&!confirm('Submit all 40 answers? You cannot edit them after submission.'))return;
- state.submitting=true;state.done=true;clearInterval(timerHandle);$('submit').disabled=true;showSubmittedStatus('Sending your answers to the grading server…');persist();
+ state.submitting=true;state.done=true;clearInterval(timerHandle);setExamLocked(false);$('submit').disabled=true;showSubmittedStatus('Sending your answers to the grading server…');persist();
  try{
   if(!state.submissionId)state.submissionId='reading_'+(crypto.randomUUID?crypto.randomUUID().replaceAll('-',''):String(Date.now())+'_'+Math.random().toString(36).slice(2));
   persist();
@@ -1646,7 +1682,7 @@ function headingsBank(){
 }
 function test4MC(q){
  return '<div class="question mc-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div><div class="answers vertical-options">'+
- (mc[q]||[]).map((choice,i)=>{const id='ABCD'[i];return '<label><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+id+'" '+(state.answers[q]===id?'checked':'')+'><strong>'+id+'</strong> · '+esc(choice)+'</label>';}).join('')+'</div></div>';
+ (mc[q]||[]).map((choice,i)=>{const id='ABCD'[i];return '<label><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+id+'" '+(state.answers[q]===id?'checked':'')+'><strong>'+id+'</strong> · <span class="choice-highlight-text" data-highlight-target="s2-q'+q+'-choice-'+id+'">'+esc(choice)+'</span></label>';}).join('')+'</div></div>';
 }
 function letterMatching(q){
  const options=q<=34?['A','B','C','D','E','F','G','H','I']:['A','B','C','D','E'];
@@ -1671,7 +1707,7 @@ function test2Summary(){return '<div class="note-completion summary-notes"><h3>W
 '<p>Procrastination is only a short-term measure for managing emotions. It’s often followed by a feeling of '+gapHTML(22)+' which worsens our mood and leads to procrastination.</p></div>';}
 function twoChoices(first){
  const second=first+1, info=DATA.twoChoices[first],selected=[state.answers[first],state.answers[second]].filter(Boolean);
- const options=info.options.map((choice,i)=>{const id='ABCDE'[i];return '<label><input type="checkbox" data-two-group="'+first+'" value="'+id+'" aria-label="'+id+'" '+(selected.includes(id)?'checked':'')+'><b>'+id+'.</b><span>'+esc(choice)+'</span></label>';}).join('');
+ const options=info.options.map((choice,i)=>{const id='ABCDE'[i];return '<label><input type="checkbox" data-two-group="'+first+'" value="'+id+'" aria-label="'+id+'" '+(selected.includes(id)?'checked':'')+'><b>'+id+'.</b><span class="choice-highlight-text" data-highlight-target="s1-two'+first+'-choice-'+id+'">'+esc(choice)+'</span></label>';}).join('');
  const slots=[first,second].map(q=>'<div class="two-letter-answer-slot" id="q'+q+'"><span class="qnum">'+q+'</span> <span class="two-letter-value">'+esc(state.answers[q]||'—')+'</span>'+bookmarkButton(q)+'</div>').join('');
  return '<div class="two-letter-group mc-question" data-two-first="'+first+'"><div class="two-letter-stem">'+esc(info.stem)+'</div><div class="two-letter-options">'+options+'</div><div class="two-letter-answer-slots">'+slots+'</div></div>';
 }
@@ -1686,35 +1722,55 @@ function phraseMatching(){
 }
 
 function highlightTargets(){
-  document.querySelectorAll('#left p').forEach((el,i)=>{if(!el.dataset.highlightTarget)el.dataset.highlightTarget='s'+state.section+'-passage-'+i});
-  document.querySelectorAll('#right .matrix-text').forEach(el=>{const row=el.closest('[id^="q"]');if(row)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-prompt'});
-  document.querySelectorAll('#right .qhead p:not(:has(input))').forEach(el=>{const row=el.closest('[id^="q"]');if(row)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-prompt'});
-  document.querySelectorAll('#right .answers label span').forEach((el,i)=>{const row=el.closest('[id^="q"]');if(row)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-choice'+i});
-  // Sentence Completion (Q15–21) and Note Completion (Q22–27) contain
-  // inline answer inputs. Their parent elements must NOT be marked as one
-  // highlight target, because repainting that parent would destroy the input.
-  // Wrap only immutable text nodes in individually keyed spans instead.
-  const writableRoots=[...document.querySelectorAll('#right .qhead p:has(input), #right .note-completion')];
-  writableRoots.forEach((root,rootIndex)=>{
-    const keyPrefix=root.closest('[id^="q"]')?'q'+root.closest('[id^="q"]').id.slice(1):'notes'+rootIndex;
+  // Assign stable targets to immutable text only. NEVER wrap an input, radio,
+  // checkbox, bookmark, or drag/drop slot; doing so can break their listeners.
+  document.querySelectorAll('#left p').forEach((el,i)=>{
+    if(!el.dataset.highlightTarget)el.dataset.highlightTarget='s'+state.section+'-passage-'+i;
+  });
+  document.querySelectorAll('#right .matrix-text').forEach(el=>{
+    const row=el.closest('[id^="q"]');
+    if(row)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-prompt';
+  });
+  document.querySelectorAll('#right .qhead p:not(:has(input))').forEach(el=>{
+    const row=el.closest('[id^="q"]');
+    if(row)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-prompt';
+  });
+  // TRUE/FALSE/NOT GIVEN and YES/NO/NOT GIVEN: each option is selectable.
+  document.querySelectorAll('#right .answers label span:not([data-highlight-target])').forEach(el=>{
+    const row=el.closest('[id^="q"]'),input=el.closest('label')?.querySelector('input');
+    if(row&&input)el.dataset.highlightTarget='s'+state.section+'-q'+row.id.slice(1)+'-choice-'+input.value;
+  });
+  // Choose TWO and A-D question options have explicit single-piece text spans.
+  // Also support selecting the full group stem and written directions.
+  document.querySelectorAll('#right .two-letter-stem').forEach(el=>{
+    const group=el.closest('[data-two-first]');
+    if(group)el.dataset.highlightTarget='s'+state.section+'-two'+group.dataset.twoFirst+'-stem';
+  });
+  document.querySelectorAll('#right .academic-group-directions p').forEach((el,i)=>{
+    el.dataset.highlightTarget='s'+state.section+'-directions-'+i;
+  });
+  // Notes and summaries contain live answer inputs and draggable slots. Mark
+  // their *text nodes* individually, leaving the original controls untouched.
+  const roots=[...document.querySelectorAll('#right .note-completion')];
+  roots.forEach((root,rootIndex)=>{
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
     const candidates=[];
     while(walker.nextNode()){
       const node=walker.currentNode;
       if(!node.nodeValue.trim())continue;
       const parent=node.parentElement;
-      if(parent.closest('[data-highlight-target],.qnum,.bookmark-btn,.review-feedback,.review-evidence,.review-explanation,button,script,style'))continue;
+      if(parent.closest('[data-highlight-target],.qnum,.bookmark-btn,.heading-slot,.review-feedback,.review-evidence,.review-explanation,button,input,textarea,select,script,style'))continue;
       candidates.push(node);
     }
     candidates.forEach((node,i)=>{
       const span=document.createElement('span');
-      span.dataset.highlightTarget='s'+state.section+'-'+keyPrefix+'-static-'+i;
+      span.dataset.highlightTarget='s'+state.section+'-notes'+rootIndex+'-static-'+i;
       node.parentNode.replaceChild(span,node);
       span.appendChild(node);
     });
   });
-
 }
+
 function repaintHighlights(){
   highlightTargets();
   document.querySelectorAll('[data-highlight-target]').forEach(el=>{
@@ -1741,7 +1797,7 @@ function textOffset(root,container,offset){
 }
 const highlightPopup=$('floatingHighlight'),highlightAction=$('floatingHighlightAction');
 let pendingHighlight=null;
-function editingHighlightsAllowed(){return !!state.started&&!state.done&&!reviewRecord&&!REVIEW_ATTEMPT_ID;}
+function editingHighlightsAllowed(){return !!state.started&&!state.done&&!reviewRecord&&!REVIEW_ATTEMPT_ID&&!($('examLock')&&!$('examLock').classList.contains('hidden'));}
 function hideHighlightPopup(){pendingHighlight=null;highlightPopup.classList.add('hidden');}
 function positionHighlightPopup(rect){
   highlightPopup.classList.remove('hidden');
@@ -1757,7 +1813,7 @@ function offerHighlightForSelection(){
   const startNode=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
   const endNode=range.endContainer.nodeType===1?range.endContainer:range.endContainer.parentElement;
   const el=startNode?.closest('[data-highlight-target]');
-  if(!el||!endNode?.closest('[data-highlight-target]')||endNode.closest('[data-highlight-target]')!==el){hideHighlightPopup();return;}
+  if(!el||!endNode?.closest('[data-highlight-target]')||endNode.closest('[data-highlight-target]')!==el || !el.closest('#left,#right')){hideHighlightPopup();return;}
   const a=textOffset(el,range.startContainer,range.startOffset),b=textOffset(el,range.endContainer,range.endOffset);
   if(b<=a){hideHighlightPopup();return;}
   const rect=range.getBoundingClientRect();
@@ -1791,6 +1847,7 @@ for(const pane of [$('left'),$('right')]){
     const mark=e.target.closest('mark.student-keyword-highlight');
     if(!mark||!editingHighlightsAllowed()||window.getSelection()?.toString().trim())return;
     const root=mark.closest('[data-highlight-target]');if(!root)return;
+    e.preventDefault(); // Prevent the label from toggling a radio/checkbox.
     pendingHighlight={kind:'remove',key:root.dataset.highlightTarget,start:Number(mark.dataset.start),end:Number(mark.dataset.end)};
     highlightAction.textContent='Clear Highlight';positionHighlightPopup(mark.getBoundingClientRect());
     e.stopPropagation();
