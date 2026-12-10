@@ -932,6 +932,20 @@ body.review-active #right .two-letter-review-results .review-evidence-detail.hid
 #right .two-letter-options label,
 #right .vertical-options label { user-select:text; -webkit-user-select:text; }
 #right .choice-highlight-text {display:inline;min-width:0;overflow-wrap:anywhere;}
+
+/* AC19 T1 final cursor standard: hand over highlightable text;
+   I-beam only in free-text answer fields. Preserve native drag cues. */
+body.reading-active:not(.review-active) #left :is(p,h2,h3,span[data-highlight-target],mark.student-keyword-highlight),
+body.reading-active:not(.review-active) #right :is(.qhead p,.matrix-text,.two-letter-stem,.academic-group-directions p,.choice-highlight-text,.answers label span[data-highlight-target],.note-completion p,.summary-notes p,span[data-highlight-target],mark.student-keyword-highlight),
+body.reading-active:not(.review-active) #right :is(.answers label,.two-letter-options label,.vertical-options label) {
+  cursor:pointer!important;
+}
+/* Text-entry cursor remains reserved for answer blanks. */
+body.reading-active #right input.gap,
+body.reading-active #right input[type="text"],
+body.reading-active #right textarea {
+  cursor:text!important;
+}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
