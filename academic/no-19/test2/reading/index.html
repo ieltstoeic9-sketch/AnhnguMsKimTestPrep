@@ -974,6 +974,25 @@ body.review-active #right .two-letter-review-results{cursor:default}
 #right .test19t2-sentences .test19t2-sentence-text .note-answer{vertical-align:middle}
 #right .test19t2-sentences .test19t2-sentence-text .gap{vertical-align:middle}
 @media(max-width:720px){#right .test19t2-sentences .test19t2-sentence-row{grid-template-columns:28px minmax(0,1fr);column-gap:6px}}
+
+/* Academic No.19 Test 2 — keep Sentence Completion Q19–22 labels on ONE line. */
+#right .test19t2-sentences .test19t2-sentence-row{
+  grid-template-columns:44px minmax(0,1fr)!important;
+  column-gap:8px!important;
+  align-items:start!important;
+}
+#right .test19t2-sentences .test19t2-sentence-number{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:36px!important;min-width:36px!important;max-width:36px!important;
+  height:33px;box-sizing:border-box;flex:0 0 36px;
+  white-space:nowrap!important;overflow-wrap:normal!important;
+  word-break:keep-all!important;line-height:1!important;
+  padding:2px 4px!important;margin-top:1px!important;
+}
+#right .test19t2-sentences .test19t2-sentence-text{min-width:0;overflow-wrap:normal;word-break:normal}
+@media(max-width:720px){
+ #right .test19t2-sentences .test19t2-sentence-row{grid-template-columns:40px minmax(0,1fr)!important;column-gap:6px!important}
+}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
