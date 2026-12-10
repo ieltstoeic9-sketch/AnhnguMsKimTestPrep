@@ -828,6 +828,33 @@ body.reading-active:not(.review-active) .topline #timer{font-size:18px!important
 #right .summary-phrases .summary-blank .bookmark-btn{position:static!important;opacity:0;visibility:hidden}
 #right .summary-phrases .summary-blank:hover .bookmark-btn,#right .summary-phrases .summary-blank:focus-within .bookmark-btn,#right .summary-phrases .summary-blank .bookmark-btn.on{opacity:1;visibility:visible}
 body.review-active #right .summary-phrases .summary-blank .bookmark-btn{display:none}
+
+/* Academic No.19 Test 1 — compact inline Summary A–J blanks.
+   Keep question number and drop target as one unbreakable unit. */
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank{
+ display:inline-flex!important;align-items:center!important;vertical-align:middle!important;
+ white-space:nowrap!important;gap:3px!important;max-width:100%;
+ margin:0 2px!important;padding:0!important;line-height:1.2!important;
+}
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.qnum{
+ flex:0 0 auto!important;padding:1px 5px!important;font-size:12px!important;
+}
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot{
+ display:inline-flex!important;flex:0 0 98px!important;width:98px!important;
+ min-width:0!important;max-width:98px!important;min-height:29px!important;
+ margin:0!important;padding:3px 6px!important;vertical-align:middle!important;
+}
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank .bookmark-btn{
+ flex:0 0 0!important;width:0!important;min-width:0!important;margin:0!important;
+ padding:0!important;overflow:visible;
+}
+#right .summary-phrases p{line-height:2.05}
+@container (max-width:400px){
+ #right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot{
+  flex-basis:78px!important;width:78px!important;max-width:78px!important;
+ }
+}
+
 #right .summary-phrases .heading-option{font-size:14px}
 @container(max-width:470px){#right .answer-bank-matching .heading-bank{position:static;max-height:none}}
 
@@ -1519,8 +1546,9 @@ function qgroup(q){return q<=7?[1,7]:q<=13?[8,13]:q<=19?[14,19]:q<=21?[20,21]:q<
 
 function personSlot(q){
  const id=String(state.answers[q]||'').toUpperCase(),i=id.length===1?'ABCDEFGHIJ'.indexOf(id):-1,name=i<0?'':DATA.phrases[i];
- return '<div class="heading-slot '+(name?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+
- (name?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(name)+'</span>':'')+'</div>';
+ const inline=q>=31&&q<=36,tag=inline?'span':'div';
+ return '<'+tag+' class="heading-slot '+(name?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+
+ (name?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(name)+'</span>':'')+'</'+tag+'>';
 }
 function applyPeopleReview(q,item){
  const slot=document.querySelector('[data-drop-q="'+q+'"]');if(!slot)return;
