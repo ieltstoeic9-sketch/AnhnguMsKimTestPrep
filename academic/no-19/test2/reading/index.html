@@ -963,6 +963,17 @@ body.review-active #right .academic-group-heading[data-review-pair]{cursor:point
 body.review-active #right .academic-group-heading[data-review-pair]:hover{background:#d9e9f8}
 body.review-active #right .academic-group-heading[data-review-pair]:focus-visible{outline:2px solid #397aa8;outline-offset:2px}
 body.review-active #right .two-letter-review-results{cursor:default}
+
+/* Academic No.19 Test 2 — Sentence Completion Q19–22: question number always starts the line. */
+#right .test19t2-sentences .test19t2-sentence-row{
+  display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;
+  align-items:start;margin:0;padding:9px 0;line-height:1.8;
+}
+#right .test19t2-sentences .test19t2-sentence-number{justify-self:start;margin-top:3px}
+#right .test19t2-sentences .test19t2-sentence-text{margin:0;min-width:0;overflow-wrap:break-word}
+#right .test19t2-sentences .test19t2-sentence-text .note-answer{vertical-align:middle}
+#right .test19t2-sentences .test19t2-sentence-text .gap{vertical-align:middle}
+@media(max-width:720px){#right .test19t2-sentences .test19t2-sentence-row{grid-template-columns:28px minmax(0,1fr);column-gap:6px}}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1759,7 +1770,13 @@ function test2Sentences(){
   'Cortisol can cause tennis players to produce fewer good {20}.',
   'Psychologists can help athletes to view their physiological responses as the effect of a positive feeling such as {21}.',
   '{22} is an example of a psychological technique which can reduce an athlete’s stress responses.'
- ];return '<div class="note-completion sentence-completion">'+lines.map(t=>'<p>'+fillText(t)+'</p>').join('')+'</div>';
+ ];return '<div class="note-completion sentence-completion test19t2-sentences">'+lines.map((t,i)=>{
+   const q=19+i;
+   // The question number is a row label, not part of the inline answer blank.
+   const inlineGap=gapHTML(q).replace('<span class="qnum">'+q+'</span> ', '');
+   const statement=esc(t).replace('{'+q+'}',inlineGap);
+   return '<div class="test19t2-sentence-row"><span class="qnum test19t2-sentence-number">'+q+'</span><p class="test19t2-sentence-text">'+statement+'</p></div>';
+ }).join('')+'</div>';
 }
 function phraseMatching(){
  const ids='ABCDEFGHIJK',cards=DATA.phrases.map((title,i)=>{const id=ids[i],used=Array.from({length:6},(_,j)=>state.answers[27+j]).includes(id);return used?'':'<div class="heading-option" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(title)+'</div>';}).join('');
