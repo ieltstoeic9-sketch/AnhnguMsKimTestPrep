@@ -840,9 +840,18 @@ body.review-active #right .summary-phrases .summary-blank .bookmark-btn{display:
  flex:0 0 auto!important;padding:1px 5px!important;font-size:12px!important;
 }
 #right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot{
- display:inline-flex!important;flex:0 0 98px!important;width:98px!important;
- min-width:0!important;max-width:98px!important;min-height:29px!important;
- margin:0!important;padding:3px 6px!important;vertical-align:middle!important;
+ display:inline-flex!important;flex:0 1 auto!important;width:max-content!important;
+ min-width:145px!important;max-width:min(260px,calc(100% - 34px))!important;
+ min-height:32px!important;margin:0!important;padding:4px 8px!important;
+ vertical-align:middle!important;align-items:center!important;
+}
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot:not(.filled){
+ width:145px!important;flex-basis:145px!important;
+}
+#right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot .heading-slot-text{
+ width:max-content;max-width:100%;flex:0 1 auto!important;
+ font-size:12px!important;line-height:1.35!important;
+ white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;
 }
 #right .answer-bank-matching .matching-questions .summary-phrases .summary-blank .bookmark-btn{
  flex:0 0 0!important;width:0!important;min-width:0!important;margin:0!important;
@@ -851,7 +860,10 @@ body.review-active #right .summary-phrases .summary-blank .bookmark-btn{display:
 #right .summary-phrases p{line-height:2.05}
 @container (max-width:400px){
  #right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot{
-  flex-basis:78px!important;width:78px!important;max-width:78px!important;
+  min-width:112px!important;max-width:min(235px,calc(100% - 32px))!important;
+ }
+ #right .answer-bank-matching .matching-questions .summary-phrases .summary-blank>.heading-slot:not(.filled){
+  width:112px!important;flex-basis:112px!important;
  }
 }
 
