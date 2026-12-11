@@ -1064,6 +1064,23 @@ body.review-active #right .two-letter-review-results{cursor:default}
 #right .answer-bank-matching .heading-bank .heading-option[draggable="true"]{cursor:pointer!important}
 #right .answer-bank-matching .heading-bank .heading-option[draggable="true"]:active{cursor:pointer!important}
 .original-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.original-table th,.original-table td{border:1px solid #9caabe;padding:10px;vertical-align:top;text-align:left;overflow-wrap:break-word}.original-table th{background:#edf3fa}.original-table td p{margin:8px 0}.original-table .gap{min-width:65px;width:105px;max-width:100%}.table-responsive{overflow-x:auto}.heading-option,.heading-option *,.heading-slot,.heading-slot *{cursor:pointer!important}.heading-option:active,.heading-option:active *{cursor:pointer!important}.heading-option{user-select:none}.heading-slot:empty{min-height:38px}.matching-questions .question{min-width:0}
+
+/* AC18T1 bookmark position fix: every inline-completion icon is anchored to
+   its own question row, not the viewport or the entire right pane. */
+#right .note-completion{position:relative}
+#right .note-completion p,
+#right .note-completion .original-table td,
+#right .note-completion li{position:relative}
+#right .note-completion .sentence-completion p,
+#right .note-completion.sentence-completion p,
+#right .note-completion.summary-notes > p{padding-right:34px!important}
+#right .note-completion .original-table td{padding-right:32px!important}
+#right .note-completion .note-answer .bookmark-btn{
+  position:absolute!important;
+  right:2px!important;
+  top:var(--bookmark-line-top,0px)!important;
+  margin:0!important;
+}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -2006,7 +2023,7 @@ function placeGapBookmarks(){
  if(reviewRecord)return;
  for(const button of document.querySelectorAll('#right .note-answer .bookmark-btn')){
   const marker=button.closest('.note-answer')?.querySelector('.qnum');
-  const line=button.closest('.flow-step p, .training-table td, .summary-notes p');
+  const line=button.closest('.note-completion p, .note-completion td, .note-completion li');
   if(!marker||!line)continue;
   const y=marker.getBoundingClientRect().top-line.getBoundingClientRect().top;
   const top=Math.max(0,Math.round(y+(marker.getBoundingClientRect().height-button.offsetHeight)/2));
