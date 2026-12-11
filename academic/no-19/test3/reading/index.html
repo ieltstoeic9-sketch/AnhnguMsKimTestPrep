@@ -1262,8 +1262,16 @@ function findEvidenceParagraph(item){
     .replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"')
     .replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,' ').trim().toLowerCase();
   const quote=normalize(item.evidence);
+  const excerptParts=quote.split(/(?:…|\.{3}|\s+\[\.\.\.\]\s+)/).map(x=>x.trim()).filter(x=>x.length>=8);
   if(quote){
     const direct=paragraphs.find(p=>normalize(p.textContent).includes(quote));
+    // Matching with answer banks can include separately quoted attribution
+    // and content; find the paragraph containing ALL excerpts, not the first
+    // paragraph that happens to mention the person.
+    if(!direct&&excerptParts.length>1){
+      const combined=paragraphs.find(p=>excerptParts.every(x=>normalize(p.textContent).includes(x)));
+      if(combined)return combined;
+    }
     if(direct)return direct;
     // If an evidence excerpt has line breaks or clipping, use sufficiently long fragments.
     const pieces=quote.split(/[.;:!?]/).map(x=>x.trim()).filter(x=>x.length>=25);
