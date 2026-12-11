@@ -1111,6 +1111,20 @@ body.review-active #right .note-completion.sentence-completion .sentence-questio
 #right .note-completion li{line-height:1.8}
 #left .passage-footnote{font-size:12px;color:#4b5b6b;border-top:1px solid #cad4e0;margin-top:13px;padding-top:8px}
 @media(max-width:650px){#right .summary-letter-bank{grid-template-columns:1fr}}
+
+/* AC18 T2 · Q24–26: original bank-to-inline drag/drop, no dropdowns. */
+#right .ac18-summary-drag .ac18-summary-answer{display:inline-flex!important;align-items:center;gap:4px;vertical-align:middle;white-space:nowrap!important;max-width:100%;}
+#right .ac18-summary-drag .ac18-inline-drop{display:inline-flex;vertical-align:middle;min-width:155px;max-width:min(235px,43vw);min-height:36px;padding:5px 8px;background:#f5faff;border:1px dashed #315f88;border-radius:6px;cursor:pointer;}
+#right .ac18-summary-drag .ac18-inline-drop.filled{background:#eaf3fc;border-style:solid;}
+#right .ac18-summary-drag .ac18-inline-drop.drag-over{background:#dceeff;border:2px solid #315f88;}
+#right .ac18-summary-drag .ac18-inline-drop .heading-slot-text{font-size:13px;cursor:pointer;white-space:normal;overflow-wrap:normal;}
+#right .ac18-summary-bank .summary-letter-bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:9px;}
+#right .ac18-summary-bank .heading-option{cursor:pointer;user-select:none;min-width:0;}
+#right .ac18-summary-bank.person-bank-drop-over{background:#e3f1ff;border-color:#315f88;}
+#right .ac18-summary-bank .heading-option.used{display:none;}
+#right .ac18-summary-drag .ac18-summary-answer .bookmark-btn:not(.on){opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
+#right .ac18-summary-drag .ac18-summary-answer:hover .bookmark-btn:not(.on),#right .ac18-summary-drag .ac18-summary-answer:focus-within .bookmark-btn:not(.on){opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+@media(max-width:650px){#right .ac18-summary-bank .summary-letter-bank{grid-template-columns:1fr}#right .ac18-summary-drag .ac18-inline-drop{min-width:95px;max-width:135px;}}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1131,7 +1145,7 @@ let timerHandle=null;
 const FIREBASE_RESULTS_URL='https://script.google.com/macros/s/AKfycbzBlbma_M2UlfdYVAFr9LMA4Av91VqD1PNPRK527UdzTN2BLzfojdxUEB-ERs6zeJ9eAQ/exec';
 const TEST_ID='ac-no18-test2-reading';
 const OFFICIAL_KEY_REGISTERED=true; // Server-side published definition required before live submissions.
-const STORE_KEY='kim_reading_ac18_test1_v1';
+const STORE_KEY='kim_reading_ac18_test2_v2';
 let authUser=null;
 let pendingSession=null;let activeQuestion=null;
 const REVIEW_ATTEMPT_ID=new URLSearchParams(location.search).get('review');
@@ -1540,7 +1554,7 @@ function selectReviewEvidence(q){
 }
 
 function normAnswer(v){return String(v??'').trim().toLowerCase();}
-function reviewQuestionType(q){if(q<=8||(q>=34&&q<=40))return 'summary-gap';if(q>=24&&q<=26)return 'summary-gap';return 'mc';}
+function reviewQuestionType(q){if(q<=8||(q>=34&&q<=40))return 'summary-gap';if(q>=24&&q<=26)return 'summary-drag';return 'mc';}
 
 function makeReviewGapLine(kind,text){
   const line=document.createElement('span');
@@ -1615,7 +1629,27 @@ function applyTwoLetterReview(q,item){
    else if(user.has(input.value))label.classList.add('review-option-wrong');
  });
 }
-function applyInlineReviewState(q,item){const kind=reviewQuestionType(q);if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);else if(kind==='summary-gap')applyGapReview(q,item);else if(kind==='heading')applyHeadingReview(q,item);}
+function applyInlineReviewState(q,item){
+ const kind=reviewQuestionType(q);
+ if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);
+ else if(kind==='summary-gap')applyGapReview(q,item);
+ else if(kind==='summary-drag')applyAC18SummaryDragReview(q,item);
+ else if(kind==='heading')applyHeadingReview(q,item);
+}
+function applyAC18SummaryDragReview(q,item){
+ const slot=document.querySelector('#q'+q+' [data-drop-q="'+q+'"]');if(!slot)return;
+ slot.classList.add(item.isCorrect===true?'review-option-correct':'review-option-wrong');
+ const entered=String(item.answer||'').trim().toUpperCase(),correct=String(item.correctAnswer||'').trim().toUpperCase();
+ slot.innerHTML='';
+ const textFor=id=>{const i='ABCDEF'.indexOf(id);return i>=0&&id.length===1?id+' · '+AC18T2_PHRASES[i]:'(blank)'};
+ const stack=document.createElement('span');stack.className='review-heading-stack';
+ for(const [id,kind] of(item.isCorrect===true?[[entered||correct,'correct']]:[[entered,'wrong'],[correct,'correct']])){
+  if(kind==='correct'&&!id)continue;
+  const chip=document.createElement('span');chip.className='review-heading-chip '+kind;chip.textContent=textFor(id);stack.append(chip);
+ }
+ slot.append(stack);
+}
+
 
 function makeReviewEvidenceDetail(q,item){
   if(typeof item.evidence!=='string'||!item.evidence.trim()){
@@ -1708,7 +1742,7 @@ function decorateReview(){
   if(holder.matches('.question, tr'))holder.setAttribute('tabindex','0');
   applyInlineReviewState(q,item);
   const type=reviewQuestionType(q),detail=makeReviewEvidenceDetail(q,item);
-  if(type==='summary-gap'){appendGapEvidence(holder,detail);continue;}
+  if(type==='summary-gap'||type==='summary-drag'){appendGapEvidence(holder,detail);continue;}
   const feedback=document.createElement('div');feedback.className='review-feedback';
   const badge=document.createElement('strong');badge.textContent=item.isCorrect===true?'Correct':'Incorrect';
   const answer=document.createElement('span');answer.textContent=' Your answer: '+(String(item.answer||'').trim()||'(blank)');
@@ -2087,8 +2121,18 @@ function ac18Summary3(){return '<div class="note-completion summary-notes"><h3>T
 
 function ac18T2Notes(){return '<div class="note-completion summary-notes"><h3>Stonehenge</h3><h4>Construction</h4><strong>Stage 1:</strong><ul><li>the ditch and henge were dug, possibly using tools made from '+gapHTML(1)+'</li><li>'+gapHTML(2)+' may have been arranged in deep pits inside the circle</li></ul><strong>Stage 2:</strong><ul><li>bluestones from the Preseli Hills were placed in standing position</li><li>theories about the transportation of the bluestones:<ul><li>archaeological:<ul><li>builders used '+gapHTML(3)+' to make sledges and rollers</li><li>'+gapHTML(4)+' pulled them on giant baskets</li></ul></li><li>geological:<ul><li>they were brought from Wales by '+gapHTML(5)+'</li></ul></li></ul></li></ul><strong>Stage 3:</strong><ul><li>sandstone slabs were arranged into an outer crescent or ring</li></ul><h4>Builders</h4><ul><li>a theory arose in the 17th century that its builders were Celtic '+gapHTML(6)+'</li></ul><h4>Purpose</h4><ul><li>many experts agree it has been used as a '+gapHTML(7)+' site</li><li>in the 1960s, it was suggested that it worked as a kind of '+gapHTML(8)+'</li></ul></div>';}
 function ac18T2MC(q){return '<div class="question mc-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div><div class="answers vertical-options">'+(DATA.mc[q]||[]).map((choice,i)=>{const id="ABCD"[i];return '<label><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+id+'" '+(state.answers[q]===id?'checked':'')+'><strong>'+id+'</strong> · <span class="choice-highlight-text" data-highlight-target="s1-q'+q+'-choice-'+id+'">'+esc(choice)+'</span></label>';}).join('')+'</div></div>';}
-function ac18T2Select(q){let options='<option value="">—</option>';for(const l of 'ABCDEF')options+='<option value="'+l+'" '+(state.answers[q]===l?'selected':'')+'>'+l+'</option>';return '<span class="note-answer question" id="q'+q+'"><span class="qnum">'+q+'</span> <select class="gap" data-q="'+q+'" aria-label="Choose letter for question '+q+'">'+options+'</select>'+bookmarkButton(q)+'</span>';}
-function ac18T2Summary2(){return '<div class="note-completion summary-notes"><h3>Using AI in the UK health system</h3><p>AI currently has a limited role in the way '+ac18T2Select(24)+' are allocated in the health service. The positive aspect of AI having a bigger role is that it would be more efficient and lead to patient benefits. However, such a change would result, for example, in certain '+ac18T2Select(25)+' not having their current level of '+ac18T2Select(26)+'. It is therefore important that AI goals are appropriate so that discriminatory practices could be avoided.</p></div><div class="bank-list-summary"><strong>List of Phrases</strong><div class="summary-letter-bank">'+["medical practitioners","specialised tasks","available resources","reduced illness","professional authority","technology experts"].map((x,i)=>'<div><b>'+"ABCDEF"[i]+'</b> · '+esc(x)+'</div>').join('')+'</div></div>';}
+const AC18T2_PHRASES=['medical practitioners','specialised tasks','available resources','reduced illness','professional authority','technology experts'];
+function ac18T2DragSlot(q){
+ const id=String(state.answers[q]||'').trim().toUpperCase(),index='ABCDEF'.indexOf(id),valid=id.length===1&&index>=0;
+ const label=valid?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(AC18T2_PHRASES[index])+'</span>':'';
+ return '<span class="note-answer question ac18-summary-answer" id="q'+q+'"><span class="qnum">'+q+'</span><span class="heading-slot ac18-inline-drop '+(valid?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Drop answer for question '+q+'">'+label+'</span>'+bookmarkButton(q)+'</span>';
+}
+function ac18T2Summary2(){
+ const cards=AC18T2_PHRASES.map((phrase,i)=>{const id='ABCDEF'[i];const used=[24,25,26].some(q=>state.answers[q]===id);
+ return '<div class="heading-option '+(used?'used':'')+'" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · <span class="bank-highlight-text" data-highlight-target="s1-summary-bank-'+id+'">'+esc(phrase)+'</span></div>';}).join('');
+ return '<div class="note-completion summary-notes ac18-summary-drag"><h3>Using AI in the UK health system</h3><p>AI currently has a limited role in the way '+ac18T2DragSlot(24)+' are allocated in the health service. The positive aspect of AI having a bigger role is that it would be more efficient and lead to patient benefits. However, such a change would result, for example, in certain '+ac18T2DragSlot(25)+' not having their current level of '+ac18T2DragSlot(26)+'. It is therefore important that AI goals are appropriate so that discriminatory practices could be avoided.</p></div>'+
+ '<div class="bank-list-summary ac18-summary-bank" data-person-bank="true" aria-label="Return a phrase to the answer bank"><strong>List of Phrases</strong><div class="summary-letter-bank">'+cards+'</div></div>';
+}
 function ac18T2Summary3(){return '<div class="note-completion summary-notes"><h3>Leonardo da Vinci’s ideal city</h3><p>A collection of Leonardo da Vinci’s paperwork reveals his design of a new city beside the Ticino River. This was to provide better '+gapHTML(34)+' for trade and a less polluted environment. Although Leonardo da Vinci’s city shared many of the ideals of his time, some of his innovations were considered unconventional in their design. They included features that can be seen in some tower blocks today, such as '+gapHTML(35)+' on the exterior of a building.</p><p>Leonardo da Vinci wasn’t only an architect. His expertise in '+gapHTML(36)+' was evident in his plans for artificial canals within his ideal city. He also believed that the height of houses should relate to the width of streets in case earthquakes occurred. The design of many cities in Italy today follows this '+gapHTML(37)+'.</p><p>While some cities from '+gapHTML(38)+' times have aspects that can also be found in Leonardo’s designs, his ideas weren’t put into practice until long after his death. '+gapHTML(39)+' is one example of a city that was redesigned in the 19th century in the way that Leonardo had envisaged. His ideas are also relevant to today’s world, where building '+gapHTML(40)+' no longer seems to be the best approach.</p></div>';}
 
 function render(){
@@ -2131,10 +2175,17 @@ function updateHeadingWithoutJump(update){
  update();render();$('left').scrollTop=leftTop;$('right').scrollTop=rightTop;
  window.scrollTo({left:pageX,top:pageY,behavior:'instant'});persist();
 }
-function assignHeading(q,id,fromQ=null){const valid=(q>=19&&q<=21&&'ABC'.includes(id))||(q>=36&&q<=40&&'ABCD'.includes(id));if(!headingEditable()||!valid||fromQ!==null)return;updateHeadingWithoutJump(()=>{state.answers[q]=id;activeQuestion=q;});}
+function assignHeading(q,id,fromQ=null){
+ const valid=(q>=19&&q<=21&&'ABC'.includes(id))||(q>=24&&q<=26&&'ABCDEF'.includes(id))||(q>=36&&q<=40&&'ABCD'.includes(id));
+ if(!headingEditable()||!valid||fromQ!==null)return; // Bank-to-slot only; never slot-to-slot.
+ updateHeadingWithoutJump(()=>{
+  if(q>=24&&q<=26){for(let k=24;k<=26;k++){if(k!==q&&state.answers[k]===id)delete state.answers[k];}} // Only one use of each phrase.
+  state.answers[q]=id;activeQuestion=q;
+ });
+}
 let headingDragId=null,headingDragFromQ=null;
 function resetPeopleDropFeedback(){document.querySelectorAll('.drag-over,.person-bank-drop-over').forEach(el=>el.classList.remove('drag-over','person-bank-drop-over'));}
-function returnPersonToBank(q){if(!headingEditable()||!((q>=19&&q<=21)||(q>=36&&q<=40))||!state.answers[q])return;updateHeadingWithoutJump(()=>{delete state.answers[q];activeQuestion=q;});}
+function returnPersonToBank(q){if(!headingEditable()||!((q>=19&&q<=21)||(q>=24&&q<=26)||(q>=36&&q<=40))||!state.answers[q])return;updateHeadingWithoutJump(()=>{delete state.answers[q];activeQuestion=q;});}
 document.addEventListener('dragstart',e=>{
  const source=e.target.closest('[data-drag-heading]');if(!source||!headingEditable())return;
  headingDragId=source.dataset.dragHeading;
@@ -2145,7 +2196,7 @@ document.addEventListener('dragover',e=>{
  if(!headingEditable())return;
  const slot=e.target.closest('[data-drop-q]'),row=e.target.closest('.matching-questions .people-question'),bank=e.target.closest('[data-person-bank]');
  const q=slot?Number(slot.dataset.dropQ):(row?Number(row.id.slice(1)):NaN);
- if(Number.isInteger(q)&&((q>=19&&q<=21)||(q>=36&&q<=40))){e.preventDefault();e.dataTransfer.dropEffect='move';(row||slot).classList.add('drag-over');}
+ if(Number.isInteger(q)&&((q>=19&&q<=21)||(q>=24&&q<=26)||(q>=36&&q<=40))){e.preventDefault();e.dataTransfer.dropEffect='move';(row||slot).classList.add('drag-over');}
  else if(bank&&headingDragFromQ!==null){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
 });
 document.addEventListener('dragleave',e=>{
