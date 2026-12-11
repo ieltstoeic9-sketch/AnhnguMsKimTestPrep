@@ -55,7 +55,7 @@
 .bookmark-btn.on{color:#c92e35}
 .bookmark-btn.on svg{fill:#c92e35;stroke:#c92e35}
 #right .bookmark-btn{opacity:0;visibility:hidden;transition:opacity .13s ease}
-#right .bookmark-btn.on,#right .question.active-question .bookmark-btn,#right .matching-matrix tr.active-question .bookmark-btn,#right .bookmark-btn:focus-visible{opacity:1;visibility:visible}
+#right .bookmark-btn.on,#right .bookmark-btn:focus-visible{opacity:1;visibility:visible}
 @media(hover:hover) and (pointer:fine){#right .question:hover .bookmark-btn,#right .matching-matrix tr:hover .bookmark-btn{opacity:1;visibility:visible}}
 .matching-matrix .bookmark-btn{margin-left:auto}
 .note-answer .bookmark-btn{vertical-align:middle}
@@ -682,7 +682,7 @@ body:not(.review-active) #right .matching-matrix tr:has(input:checked) .qnum{bac
 #left .paragraph-heading-row:hover .bookmark-btn,
 #left .paragraph-heading-row:focus-within .bookmark-btn,
 #left .paragraph-heading-row .bookmark-btn.on,
-#left .paragraph-heading-row.active-question .bookmark-btn{opacity:1;visibility:visible}
+/* Active question alone must not reveal a bookmark. */
 @media(hover:none){#left .paragraph-heading-row .bookmark-btn{opacity:1;visibility:visible}}
 body.review-active #left .paragraph-heading-row .bookmark-btn{display:none!important}
 @media(max-width:720px){#left .paragraph-heading-row{gap:4px}#left .paragraph-heading-row h3{font-size:12px}#left .paragraph-heading-row .heading-slot{min-height:32px;padding:4px}}
@@ -2347,7 +2347,7 @@ document.querySelectorAll('input[name="mode"]').forEach(input=>{input.checked=fa
 window.addEventListener('pageshow',event=>{if(event.persisted&&!state.started&&!REVIEW_ATTEMPT_ID){document.querySelectorAll('input[name="mode"]').forEach(input=>input.checked=false);updateStartAvailability()}});
 $('start').addEventListener('click',()=>{const selectedMode=document.querySelector('input[name="mode"]:checked');if(REVIEW_ATTEMPT_ID||state.started||!authUser||!selectedMode)return;
   if(pendingSession&&!confirm('Start a new test? Your previous unfinished session will be discarded.'))return;
-  pendingSession=null;activeQuestion=1;state.section=0;state.highlights={};state.started=true;state.startedAt=Date.now();state.mode=selectedMode.value;state.deadline=state.mode==='exam'?state.startedAt+3600000:null;
+  pendingSession=null;activeQuestion=1;state.section=0;state.flags={};state.answers={};state.highlights={};state.started=true;state.startedAt=Date.now();state.mode=selectedMode.value;state.deadline=state.mode==='exam'?state.startedAt+3600000:null;
   // Exam Mode: activate the proven V15 navigation layout before rendering (No.20 Test 1 fix).
   document.body.classList.add('reading-active');
   $('intro').classList.add('hidden');$('workspace').style.display='block';if(!state.done)$('notice').textContent='';persist();render();clock();timerHandle=setInterval(clock,500);requestExamFullscreen();
