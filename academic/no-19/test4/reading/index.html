@@ -1046,7 +1046,7 @@ body.review-active #right .two-letter-review-results{cursor:default}
   font-weight:400 !important;
 }
 
-/* Academic No.19 Test 4 — matching text visible, duplicates allowed; selective review distractors */
+/* Academic No.19 Test 4 — matching text visible, duplicates allowed; focused correct-answer evidence */
 #right .answer-bank-matching .matching-questions .question .qhead{display:flex!important;visibility:visible!important;align-items:flex-start!important}
 #right .answer-bank-matching .matching-questions .question .qhead p{display:block!important;flex:1;min-width:0}
 #right .answer-bank-matching .heading-bank .heading-option{user-select:text;-webkit-user-select:text;cursor:pointer}
@@ -1057,8 +1057,6 @@ body.review-active #right .two-letter-review-results{cursor:default}
 #right .mc-question .vertical-options label span,#right .mc-question .vertical-options label strong{font-weight:400!important}
 #right .note-completion .note-answer .qnum{white-space:nowrap;min-width:32px;overflow-wrap:normal;word-break:keep-all}
 #right .matching-questions .qnum{min-width:36px;white-space:nowrap;word-break:keep-all}
-#left .evidence-distractor-span{background:#ffe0e2!important;color:#92313b!important;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#right .review-distractor-quote{background:#ffe9eb;border-left:3px solid #d58d96;color:#783843;padding:8px 10px;margin:7px 0;border-radius:5px;font-weight:400}
 #left .evidence-highlight-span{background:#dceeff}
 
 /* MASTER drag/drop: full answer card draggable; entire Q18–23 row is a drop target. */
@@ -1450,8 +1448,6 @@ function reviewEvidenceKeywords(item, q, highlighted){
     term.length>=3 && excerpt.includes(term.toLowerCase()));
 }
 
-function reviewDistractors(item){try{const a=typeof item.distractorEvidence==='string'?JSON.parse(item.distractorEvidence):item.distractorEvidence;return Array.isArray(a)?a.filter(x=>x&&typeof x.quote==='string'):[]}catch(_){return []}}
-function markReviewDistractor(item){const elements=[];for(const d of reviewDistractors(item)){const mock={evidence:d.quote,evidenceKeywords:''};const p=findEvidenceParagraph(mock);if(!p)continue;const spans=markPreciseEvidence(p,mock);for(const span of spans){span.classList.remove('evidence-highlight-span');span.classList.add('evidence-distractor-span');elements.push(span);}}return elements;}
 function selectReviewEvidence(q){
   if(!reviewRecord)return;
   const item=reviewRecord.answers.find(a=>Number(a.question)===q);
@@ -1487,7 +1483,7 @@ function selectReviewEvidence(q){
       highlighted.forEach(el=>emphasizeKeywords(el,reviewEvidenceKeywords(excerpt,Number(excerpt.question),highlighted)));
       spans.push(...highlighted);
     }
-    markReviewDistractor(evidenceItem);
+
   }
   if(!spans.length)return;
   const pane=$('left'),first=spans[0];
@@ -1585,7 +1581,7 @@ function makeReviewEvidenceDetail(q,item){
   detail.id='review-evidence-'+q;
   const evLabel=document.createElement('strong');evLabel.textContent='Evidence';detail.append(evLabel);
   const evText=document.createElement('div');evText.className='evidence-quote';evText.textContent='“'+item.evidence+'”';
-  detail.append(evText);emphasizeKeywords(evText,evidenceKeywords(item).filter(k=>k.length>=3));for(const d of reviewDistractors(item)){const note=document.createElement('div');note.className='review-distractor-quote';note.textContent='Thông tin gây nhiễu · “'+d.quote+'”';detail.append(note);}
+  detail.append(evText);emphasizeKeywords(evText,evidenceKeywords(item).filter(k=>k.length>=3));
   if(typeof item.explanation==='string'&&item.explanation.trim()){
     const expLabel=document.createElement('strong');expLabel.textContent='Explanation · Giải thích';expLabel.className='evidence-explanation-label';
     const exp=document.createElement('div');exp.textContent=item.explanation;detail.append(expLabel,exp);
