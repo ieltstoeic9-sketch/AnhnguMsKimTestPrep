@@ -282,13 +282,13 @@ body.review-active #reviewNavToggle{display:none!important}
 .heading-slot{flex:1 1 auto;min-height:42px;border:1px dashed #315f88;border-radius:7px;display:flex;align-items:center;gap:6px;padding:6px 9px;min-width:0;background:#f6faff;transition:background .14s,border-color .14s}
 .heading-slot.drag-over{background:#e3f1ff;border:2px solid #315f88}
 .heading-slot.filled{background:#eaf3fc;border-style:solid}
-.heading-slot-text{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:#173858;cursor:grab}
+.heading-slot-text{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere;color:#173858;cursor:pointer}
 .heading-slot-text b{font-weight:800}
 .heading-clear{font-size:17px;background:transparent;color:#c92e35;padding:2px 6px;flex-shrink:0}
 .heading-bank-title{text-align:center;margin:5px 0 4px;font-size:17px}
 .heading-bank-intro{font-size:13px;color:#5a7188;margin:0 0 8px}
 .heading-bank{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
-.heading-option{display:flex;gap:10px;align-items:start;background:#f5f8fd;border:1px solid #cbd9e7;border-radius:7px;padding:8px 10px;cursor:grab;user-select:none;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.heading-option{display:flex;gap:10px;align-items:start;background:#f5f8fd;border:1px solid #cbd9e7;border-radius:7px;padding:8px 10px;cursor:pointer;user-select:none;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .heading-option:hover{background:#e3f1ff;border-color:#315f88}
 .heading-option.used{opacity:.50}
 .heading-roman{font-weight:850;color:#173858;min-width:22px}
@@ -667,7 +667,7 @@ body.reading-active:not(.review-active) .nav-footer-band {
 #left .paragraph-heading-row h3{font-size:16px;margin:0;flex:0 0 auto;white-space:nowrap}
 #left .paragraph-heading-row .heading-slot{min-width:80px;min-height:37px;flex:1;border:1px dashed #315f88;border-radius:7px;background:#f7fbff;padding:5px 8px;display:flex;align-items:center}
 #left .paragraph-heading-row .heading-slot.drag-over{background:#e3f1ff;border:2px solid #173858}
-#left .paragraph-heading-row .heading-slot .heading-slot-text{cursor:grab;font-size:14px;line-height:1.35}
+#left .paragraph-heading-row .heading-slot .heading-slot-text{cursor:pointer;font-size:14px;line-height:1.35}
 #left .paragraph-heading-row .bookmark-btn{margin-left:auto;flex:0 0 auto}
 #right .headings-list{margin:0 0 18px;padding:10px;border:1px solid #d1dce8;border-radius:9px;background:#fff}
 #right .headings-list h3{text-align:center;margin:0 0 8px}
@@ -1049,10 +1049,10 @@ body.review-active #right .two-letter-review-results{cursor:default}
 /* Academic No.19 Test 4 — matching text visible, duplicates allowed; selective review distractors */
 #right .answer-bank-matching .matching-questions .question .qhead{display:flex!important;visibility:visible!important;align-items:flex-start!important}
 #right .answer-bank-matching .matching-questions .question .qhead p{display:block!important;flex:1;min-width:0}
-#right .answer-bank-matching .heading-bank .heading-option{user-select:text;-webkit-user-select:text;cursor:grab}
-#right .bank-highlight-text{cursor:text;user-select:text!important;-webkit-user-select:text!important}
-#right .bank-drag-handle{cursor:grab;display:inline-block;color:#173858;font-size:18px;touch-action:none;user-select:none;margin-right:4px}
-#right .answer-bank-matching .heading-bank .heading-option{cursor:text!important}
+#right .answer-bank-matching .heading-bank .heading-option{user-select:text;-webkit-user-select:text;cursor:pointer}
+#right .bank-highlight-text{cursor:pointer;user-select:text!important;-webkit-user-select:text!important}
+#right .bank-drag-handle{cursor:pointer;display:inline-block;color:#173858;font-size:18px;touch-action:none;user-select:none;margin-right:4px}
+#right .answer-bank-matching .heading-bank .heading-option{cursor:pointer!important}
 #right .bank-highlight-text.student-keyword-highlight{background:#fff29a}
 #right .mc-question .vertical-options label span,#right .mc-question .vertical-options label strong{font-weight:400!important}
 #right .note-completion .note-answer .qnum{white-space:nowrap;min-width:32px;overflow-wrap:normal;word-break:keep-all}
@@ -1060,6 +1060,11 @@ body.review-active #right .two-letter-review-results{cursor:default}
 #left .evidence-distractor-span{background:#ffe0e2!important;color:#92313b!important;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #right .review-distractor-quote{background:#ffe9eb;border-left:3px solid #d58d96;color:#783843;padding:8px 10px;margin:7px 0;border-radius:5px;font-weight:400}
 #left .evidence-highlight-span{background:#dceeff}
+
+/* MASTER drag/drop: full answer card draggable; entire Q18–23 row is a drop target. */
+#right .answer-bank-matching .matching-questions .people-question.drag-over{background:#e8f3ff;outline:1px dashed #396a9e;outline-offset:-1px;border-radius:6px}
+#right .answer-bank-matching .heading-bank .heading-option[draggable="true"]{cursor:pointer!important}
+#right .answer-bank-matching .heading-bank .heading-option[draggable="true"]:active{cursor:pointer!important}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1719,7 +1724,7 @@ function rng(s){return s===0?[1,13]:s===1?[14,26]:[27,40]}
 function pindex(s,q){return 0}
 function qgroup(q){return q<=6?[1,6]:q<=13?[7,13]:q<=17?[14,17]:q<=23?[18,23]:q<=26?[24,26]:q<=30?[27,30]:q<=35?[31,35]:[36,40]}
 
-function personSlot(q){const id=String(state.answers[q]||'').toUpperCase();const i='ABCDE'.indexOf(id),name=i<0?'':DATA.experts[i];return '<div class="heading-slot '+(name?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+(name?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(name)+'</span>':'')+'</div>';}
+function personSlot(q){const id=String(state.answers[q]||'').toUpperCase();const i=id.length===1?'ABCDE'.indexOf(id):-1,name=i<0?'':DATA.experts[i];return '<div class="heading-slot '+(name?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+(name?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+id+'" data-drag-from-q="'+q+'"><b>'+id+'</b> · '+esc(name)+'</span>':'')+'</div>';}
 function applyPeopleReview(q,item){
  const slot=document.querySelector('[data-drop-q="'+q+'"]');if(!slot)return;
  slot.classList.add(item.isCorrect===true?'review-option-correct':'review-option-wrong');
@@ -1839,7 +1844,7 @@ function fillText(t){return esc(t).replace(/\{(\d+)\}/g,(_,n)=>gapHTML(Number(n)
 function test19Notes(){let content='',section='';for(const line of DATA.notes1){if(!line.startsWith('•')){content+='<h4>'+esc(line)+'</h4>';continue;}content+='<p class="obi-note-row" style="margin:10px 0 10px 12px">• '+fillText(line.slice(1).trim())+'</p>';}return '<div class="note-completion summary-notes"><h3>Butterflies in the UK</h3>'+content+'</div>';}
 function test2Sentences(){return '<div class="note-completion summary-notes"><h3>Mining the sea floor</h3>'+DATA.summary2.map(x=>'<p>'+fillText(x)+'</p>').join('')+'</div>';}
 function test4AC19Summary3(){return '<div class="note-completion summary-notes"><h3>Contemporary hunter-gatherer societies</h3>'+DATA.summary3.map(x=>'<p>'+fillText(x)+'</p>').join('')+'</div>';}
-function dragChoiceMatching(first,last){const options=DATA.experts;const cards=options.map((name,i)=>'<div class="heading-option" draggable="false" tabindex="0"><span class="bank-drag-handle" data-drag-heading="'+'ABCDE'[i]+'" draggable="'+(!state.done&&!reviewRecord)+'" title="Drag answer '+('ABCDE'[i])+' to a slot" aria-label="Drag answer '+('ABCDE'[i])+'">⠿</span> <strong>'+'ABCDE'[i]+'</strong> · <span class="bank-highlight-text" data-highlight-target="s1-bank-person-'+'ABCDE'[i]+'">'+esc(name)+'</span></div>').join('');const rows=Array.from({length:last-first+1},(_,i)=>{const q=first+i;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>';}).join('');return '<div class="answer-bank-matching"><div class="heading-bank" data-person-bank="true" aria-label="Return answer to answer bank"><h3>List of People</h3>'+cards+'<div class="heading-return-space" aria-label="Return drop area"></div></div><div class="matching-questions">'+rows+'</div></div>';}
+function dragChoiceMatching(first,last){const options=DATA.experts;const cards=options.map((name,i)=>'<div class="heading-option" data-drag-heading="'+'ABCDE'[i]+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0" title="Drag the answer to a question"><strong>'+'ABCDE'[i]+'</strong> · <span class="bank-highlight-text" data-highlight-target="s1-bank-person-'+'ABCDE'[i]+'">'+esc(name)+'</span></div>').join('');const rows=Array.from({length:last-first+1},(_,i)=>{const q=first+i;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>';}).join('');return '<div class="answer-bank-matching"><div class="heading-bank" data-person-bank="true" aria-label="Return answer to answer bank"><h3>List of People</h3>'+cards+'<div class="heading-return-space" aria-label="Return drop area"></div></div><div class="matching-questions">'+rows+'</div></div>';}
 function twoChoices(first){
  const second=first+1, info=DATA.twoChoices[first],selected=[state.answers[first],state.answers[second]].filter(Boolean);
  const options=info.options.map((choice,i)=>{const id='ABCDE'[i];return '<label><input type="checkbox" data-two-group="'+first+'" value="'+id+'" aria-label="'+id+'" '+(selected.includes(id)?'checked':'')+'><b>'+id+'.</b><span class="choice-highlight-text" data-highlight-target="s1-two'+first+'-choice-'+id+'">'+esc(choice)+'</span></label>';}).join('');
@@ -2082,23 +2087,25 @@ document.addEventListener('dragstart',e=>{
 });
 document.addEventListener('dragover',e=>{
  if(!headingEditable())return;
- const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
- if(slot && (Number(slot.dataset.dropQ)>=18 && Number(slot.dataset.dropQ)<=23)){e.preventDefault();e.dataTransfer.dropEffect='move';slot.classList.add('drag-over');}
+ const slot=e.target.closest('[data-drop-q]'),row=e.target.closest('.matching-questions .people-question'),bank=e.target.closest('[data-person-bank]');
+ const q=slot?Number(slot.dataset.dropQ):(row?Number(row.id.slice(1)):NaN);
+ if(Number.isInteger(q)&&q>=18&&q<=23){e.preventDefault();e.dataTransfer.dropEffect='move';(row||slot).classList.add('drag-over');}
  else if(bank&&headingDragFromQ!==null){e.preventDefault();e.dataTransfer.dropEffect='move';bank.classList.add('person-bank-drop-over');}
 });
 document.addEventListener('dragleave',e=>{
- const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
- if(slot&&!slot.contains(e.relatedTarget))slot.classList.remove('drag-over');
+ const slot=e.target.closest('[data-drop-q]'),row=e.target.closest('.matching-questions .people-question'),bank=e.target.closest('[data-person-bank]');
+ const dropRegion=row||slot;
+ if(dropRegion&&!dropRegion.contains(e.relatedTarget))dropRegion.classList.remove('drag-over');
  if(bank&&!bank.contains(e.relatedTarget))bank.classList.remove('person-bank-drop-over');
 });
 document.addEventListener('drop',e=>{
  if(!headingEditable())return;
- const slot=e.target.closest('[data-drop-q]'),bank=e.target.closest('[data-person-bank]');
- if(!slot&&!bank)return;
+ const slot=e.target.closest('[data-drop-q]'),row=e.target.closest('.matching-questions .people-question'),bank=e.target.closest('[data-person-bank]');
+ if(!slot&&!row&&!bank)return;
  if(bank&&headingDragFromQ===null)return;
  e.preventDefault();const fromQ=headingDragFromQ,id=e.dataTransfer.getData('text/plain')||headingDragId;
  headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();
- if(bank){returnPersonToBank(fromQ);return;}assignHeading(Number(slot.dataset.dropQ),id,fromQ);
+ if(bank){returnPersonToBank(fromQ);return;}assignHeading(slot?Number(slot.dataset.dropQ):Number(row.id.slice(1)),id,fromQ);
 });
 document.addEventListener('dragend',()=>{headingDragId=null;headingDragFromQ=null;resetPeopleDropFeedback();});
 let movingHeading=null;
@@ -2111,8 +2118,8 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',e=>{
  if(!movingHeading||e.pointerId!==movingHeading.pointerId)return;
  const dragged=movingHeading;movingHeading=null;
- const target=document.elementFromPoint(e.clientX,e.clientY),slot=target?.closest('[data-drop-q]'),bank=target?.closest('[data-person-bank]');
- if(slot)assignHeading(Number(slot.dataset.dropQ),dragged.id,dragged.fromQ);
+ const target=document.elementFromPoint(e.clientX,e.clientY),slot=target?.closest('[data-drop-q]'),row=target?.closest('.matching-questions .people-question'),bank=target?.closest('[data-person-bank]');
+ if(slot||row)assignHeading(slot?Number(slot.dataset.dropQ):Number(row.id.slice(1)),dragged.id,dragged.fromQ);
  else if(bank&&dragged.fromQ!==null)returnPersonToBank(dragged.fromQ);
  resetPeopleDropFeedback();
 });
