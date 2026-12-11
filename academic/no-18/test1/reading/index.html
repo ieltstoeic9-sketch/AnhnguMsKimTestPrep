@@ -1081,6 +1081,26 @@ body.review-active #right .two-letter-review-results{cursor:default}
   top:var(--bookmark-line-top,0px)!important;
   margin:0!important;
 }
+
+/* AC18T1: Sentence Completion — question number at the start of the sentence. */
+#right .note-completion.sentence-completion .sentence-question-row{
+  display:flex;align-items:flex-start;gap:10px;position:relative;
+  padding:9px 32px 9px 0;margin:5px 0;min-width:0;line-height:1.85;
+}
+#right .note-completion.sentence-completion .sentence-question-row > .qnum{
+  flex:0 0 34px;min-width:34px;margin-top:3px;white-space:nowrap;
+}
+#right .note-completion.sentence-completion .sentence-copy{
+  display:block;flex:1 1 auto;min-width:0;
+}
+#right .note-completion.sentence-completion .sentence-copy .note-answer{
+  display:inline-flex!important;vertical-align:middle!important;white-space:nowrap;
+}
+#right .note-completion.sentence-completion .sentence-question-row > .bookmark-btn{
+  position:absolute!important;right:0!important;top:9px!important;
+  margin:0!important;min-width:24px;width:24px;
+}
+body.review-active #right .note-completion.sentence-completion .sentence-question-row > .bookmark-btn{display:none!important}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -2035,19 +2055,22 @@ function scheduleGapBookmarks(){
  gapBookmarkFrame=requestAnimationFrame(()=>{gapBookmarkFrame=0;placeGapBookmarks();});
 }
 window.addEventListener('resize',scheduleGapBookmarks);
+/* Q1–3 and Q22–26: own one question number at the beginning of the sentence. */
+function ac18SentenceGap(q){return '<span class="note-answer"><input class="gap" data-q="'+q+'" aria-label="Answer '+q+'" value="'+esc(state.answers[q]||'')+'" maxlength="90" autocomplete="off"></span>';}
+function ac18SentenceRow(q,before,after){return '<div class="sentence-question-row question" id="q'+q+'"><span class="qnum">'+q+'</span><span class="sentence-copy">'+before+ac18SentenceGap(q)+after+'</span>'+bookmarkButton(q)+'</div>';}
 function ac18Sentences1(){return '<div class="note-completion sentence-completion"><h3>Urban farming in Paris</h3>'+
-'<p>Vertical tubes are used to grow strawberries, '+gapHTML(1)+' and herbs.</p>'+
-'<p>There will eventually be a daily harvest of as much as '+gapHTML(2)+' in weight of fruit and vegetables.</p>'+
-'<p>It may be possible that the farm’s produce will account for as much as 10% of the city’s '+gapHTML(3)+' overall.</p></div>';}
+ac18SentenceRow(1,'Vertical tubes are used to grow strawberries, ',' and herbs.')+
+ac18SentenceRow(2,'There will eventually be a daily harvest of as much as ',' in weight of fruit and vegetables.')+
+ac18SentenceRow(3,'It may be possible that the farm’s produce will account for as much as 10% of the city’s ',' overall.')+'</div>';}
 function ac18Table(){return '<div class="note-completion summary-notes"><h3>Intensive farming versus aeroponic urban farming</h3><div class="table-responsive"><table class="original-table"><thead><tr><th></th><th>Growth</th><th>Selection</th><th>Sale</th></tr></thead><tbody><tr><th>Intensive farming</th><td>• wide range of '+gapHTML(4)+' used<p>• techniques pollute air</p></td><td>• quality not good<p>• varieties of fruit and vegetables chosen that can survive long '+gapHTML(5)+'</p></td><td>• '+gapHTML(6)+' receive very little of overall income</td></tr><tr><th>Aeroponic urban farming</th><td>• no soil used<p>• nutrients added to water, which is recycled</p></td><td>• produce chosen because of its '+gapHTML(7)+'</td><td></td></tr></tbody></table></div></div>';}
 function ac18Matrix(first,last,letters){const rows=[];for(let q=first;q<=last;q++)rows.push('<tr id="q'+q+'"><td class="prompt-cell"><div class="prompt-inner"><span class="qnum">'+q+'</span><span class="matrix-text">'+esc(qs[q])+'</span>'+bookmarkButton(q)+'</div></td>'+[...letters].map(letter=>'<td><label class="matrix-radio" aria-label="Question '+q+', option '+letter+'"><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+letter+'" '+(state.answers[q]===letter?'checked':'')+'></label></td>').join('')+'</tr>');return '<div class="table-responsive"><table class="matching-matrix"><thead><tr><th class="prompt-head">Questions</th>'+[...letters].map(a=>'<th class="option-head">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
 function ac18Drag(first,last,people,letters,title){const cards=people.map((name,i)=>'<div class="heading-option" data-drag-heading="'+letters[i]+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+letters[i]+'</strong> · <span class="bank-highlight-text" data-highlight-target="s'+state.section+'-bank-'+letters[i]+'">'+esc(name)+'</span></div>').join('');const rows=Array.from({length:last-first+1},(_,i)=>{const q=first+i;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+personSlot(q)+'</div>'}).join('');return '<div class="answer-bank-matching"><div class="heading-bank" data-person-bank="true" aria-label="Return selected answer to bank"><h3>'+title+'</h3>'+cards+'</div><div class="matching-questions">'+rows+'</div></div>';}
 function ac18Sentences2(){return '<div class="note-completion sentence-completion">'+
-'<p>Some dead wood is removed to avoid the possibility of '+gapHTML(22)+'.</p>'+
-'<p>The '+gapHTML(23)+' from the tops of cut trees can help improve soil quality.</p>'+
-'<p>Some damaged trees should be left, as their '+gapHTML(24)+' provide habitats for a range of creatures.</p>'+
-'<p>Some trees that are small, such as '+gapHTML(25)+', are a source of food for animals and insects.</p>'+
-'<p>Any trees that are '+gapHTML(26)+' should be left to grow, as they add to the variety of species in the forest.</p></div>';}
+ac18SentenceRow(22,'Some dead wood is removed to avoid the possibility of ','.')+
+ac18SentenceRow(23,'The ',' from the tops of cut trees can help improve soil quality.')+
+ac18SentenceRow(24,'Some damaged trees should be left, as their ',' provide habitats for a range of creatures.')+
+ac18SentenceRow(25,'Some trees that are small, such as ',', are a source of food for animals and insects.')+
+ac18SentenceRow(26,'Any trees that are ',' should be left to grow, as they add to the variety of species in the forest.')+'</div>';}
 function ac18Summary3(){return '<div class="note-completion summary-notes"><h3>The Inter-Agency Space Debris Coordination Committee</h3>'+
 '<p>The committee gives advice on how the '+gapHTML(32)+' of space can be achieved. The committee advises that when satellites are no longer active, any unused '+gapHTML(33)+' or pressurised material that could cause '+gapHTML(34)+' should be removed.</p>'+
 '<p>Although operators of large satellite constellations accept that they have obligations as stewards of space, Holger Krag points out that the operators that become '+gapHTML(35)+' are unlikely to prioritise removing their satellites from space.</p></div>';}
