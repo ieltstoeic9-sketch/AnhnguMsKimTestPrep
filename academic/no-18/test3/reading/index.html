@@ -1141,6 +1141,23 @@ body.review-active #right .note-completion.sentence-completion .sentence-questio
 #left .labeled-passage{display:flex;align-items:flex-start;gap:16px;margin:4px 0 18px}
 #left .labeled-passage .paragraph-letter{flex:0 0 24px;font-weight:750;color:#173858}
 #left .labeled-passage p{flex:1;margin:0;min-width:0}
+
+/* AC No18 Test3 MASTER: Matching Headings slots at the start of each passage paragraph. */
+#left .heading-paragraph-item{margin:15px 0 25px;min-width:0}
+#left .paragraph-heading-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0;min-width:0;flex-wrap:nowrap}
+#left .paragraph-heading-row .qnum{flex:0 0 auto}
+#left .heading-paragraph-label{flex:0 0 94px;white-space:nowrap;font-size:14px;color:#193c60}
+#left .paragraph-heading-row .heading-slot{flex:1 1 0;min-width:70px;min-height:39px;max-width:none;cursor:pointer!important}
+#left .paragraph-heading-row .heading-slot-text{cursor:pointer!important;font-size:13px}
+#left .paragraph-heading-row .bookmark-btn{flex:0 0 auto;margin-left:3px;position:static!important}
+#left .heading-paragraph-item .labeled-passage{margin:0;align-items:start}
+#right .headings-list{margin-top:12px;padding:12px;border:1px solid #ccdbea;border-radius:8px}
+#right .headings-list h3{text-align:center;margin:2px 0 11px}
+#right .headings-list .heading-bank{display:flex;flex-direction:column;gap:7px;min-height:60px}
+#right .headings-list .heading-option{display:flex;align-items:start;gap:9px;cursor:pointer!important}
+#right .headings-list .heading-option strong{flex:0 0 28px}
+#right .headings-list .heading-return-space{min-height:38px;border-radius:6px}
+@media(max-width:650px){#left .heading-paragraph-label{flex-basis:78px;font-size:12px}#left .paragraph-heading-row{gap:5px}}
 </style></head><body>
 <header class="bar site-header" id="siteHeader">
 <div class="brandline"><a class="logo-link" href="../../../../" data-leave="home" aria-label="Anh ngữ Ms. Kim — Homepage"><img src="../../../../assets/kim-symbol.png" class="mskim-symbol" alt="Anh ngữ Ms. Kim logo"><img src="../../../../assets/kim-wordmark.png" class="mskim-wordmark" alt="Anh ngữ Ms. Kim"></a><span class="slogan">Key to IELTS Mastery</span></div>
@@ -1833,12 +1850,33 @@ function groupInstructions(first){
  return '<div class="academic-group-heading"'+pairHeading+'><strong>Questions '+first+'–'+g.end+'</strong></div><div class="academic-group-directions">'+g.lines.map(l=>'<p>'+l+'</p>').join('')+'</div>';
 }
 
+function t3ParagraphHeadingRow(i){
+ const q=14+i,id=String(state.answers[q]||'');
+ const title=matchingText(q,id),editable=!state.done&&!reviewRecord;
+ return '<div class="paragraph-heading-row" id="q'+q+'" data-heading-paragraph="'+q+'">'+
+   '<span class="qnum">'+q+'</span><strong class="heading-paragraph-label">Paragraph '+String.fromCharCode(65+i)+'</strong>'+
+   '<div class="heading-slot '+(title?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Heading answer for paragraph '+String.fromCharCode(65+i)+'">'+
+   (title?'<span class="heading-slot-text" data-drag-heading="'+id+'" data-drag-from-q="'+q+'" draggable="'+editable+'"><b>'+esc(id)+'</b> · '+esc(title)+'</span>':'')+'</div>'+bookmarkButton(q)+'</div>';
+}
+function t3ParagraphHeadingBank(){
+ const ids=['i','ii','iii','iv','v','vi','vii','viii'];
+ const cards=T3_HEADINGS.map((title,i)=>{
+  const id=ids[i],used=Array.from({length:7},(_,j)=>state.answers[14+j]).includes(id);
+  return used?'':'<div class="heading-option" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · <span class="bank-highlight-text" data-highlight-target="s1-heading-'+id+'">'+esc(title)+'</span></div>';
+ }).join('');
+ return '<div class="headings-list"><h3>List of Headings</h3><div class="heading-bank" data-person-bank="true" aria-label="Return a heading to the answer bank">'+cards+'<div class="heading-return-space" aria-hidden="true"></div></div></div>';
+}
 function passage(){
  const info=DATA.passages[state.section];
- const paras=info.paragraphs.map((text,i)=>state.section<2?'<div class="labeled-passage"><strong class="paragraph-letter">'+String.fromCharCode(65+i)+'</strong><p data-highlight-target="s'+state.section+'-passage-'+i+'">'+esc(text)+'</p></div>':'<p data-highlight-target="s'+state.section+'-passage-'+i+'">'+esc(text)+'</p>').join('');
+ const paras=info.paragraphs.map((text,i)=>{
+  const body='<div class="labeled-passage"><strong class="paragraph-letter">'+String.fromCharCode(65+i)+'</strong><p data-highlight-target="s'+state.section+'-passage-'+i+'">'+esc(text)+'</p></div>';
+  if(state.section===1)return '<div class="heading-paragraph-item">'+t3ParagraphHeadingRow(i)+body+'</div>';
+  return state.section===0?body:'<p data-highlight-target="s'+state.section+'-passage-'+i+'">'+esc(text)+'</p>';
+ }).join('');
  const footnotes=(info.footnotes||[]).map(s=>'<p class="passage-footnote">'+esc(s)+'</p>').join('');
  $('left').innerHTML='<section class="passage-section"><h2>'+esc(info.title)+'</h2>'+(info.subtitle?'<p class="sub" style="text-align:center;font-style:italic">'+esc(info.subtitle)+'</p>':'')+paras+footnotes+'</section>';
 }
+
 const bookmarkSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z" stroke-linejoin="round"/></svg>';
 function bookmarkButton(q){
   if(reviewRecord)return '';
@@ -2149,7 +2187,7 @@ function render(){
  if(start===1)markup+=t3Matrix(1,4,'ABCDEFGH');
  else if(start===5)markup+=t3SummaryWood();
  else if(start===9)markup+=t3Matching(9,13,T3_PEOPLE,['A','B','C','D'],'List of People',true);
- else if(start===14)markup+=t3Matching(14,20,T3_HEADINGS,['i','ii','iii','iv','v','vi','vii','viii'],'List of Headings',false);
+ else if(start===14)markup+=t3ParagraphHeadingBank();
  else if(start===21||start===27)for(let q=start;q<=end;q++)markup+=t3MC(q);
  else if(start===24)markup+=t3SummaryModelE();
  else if(start===31)markup+=t3SummaryStreaming();
