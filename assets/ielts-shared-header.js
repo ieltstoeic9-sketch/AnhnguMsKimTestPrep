@@ -8,9 +8,10 @@
  const path=location.pathname.toLowerCase();
  const section=path.includes('/academic/')?'academic':path.includes('/general-training/')?'general-training':'';
  // MASTER: enable a resource only after its destination exists. Relative to project root.
- const routes=Object.freeze({home:'',academic:'academic/',general:'general-training/',speaking:null,writing:null,vocabulary:null});
+ const routes=Object.freeze({home:'',academic:'academic/',general:'general-training/',speaking:'speaking/',writing:'writing/',vocabulary:'vocabulary/'});
  const labels={'Homepage':'home','IELTS Academic':'academic','IELTS General Training':'general','Cẩm nang IELTS Speaking':'speaking','Cẩm nang IELTS Writing':'writing','IELTS Vocabulary':'vocabulary'};
  const resources=new Set(['speaking','writing','vocabulary']);
+ const resourceSection=[...resources].find(key=>location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL(routes[key],base).pathname.replace(/\/$/,''));
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
  function adapt(){
@@ -45,10 +46,10 @@
  const nav=document.createElement('nav');nav.className='mskim-ielts-menu';nav.setAttribute('aria-label','IELTS primary navigation');
  function link(label,url,isCurrent,home){const a=document.createElement('a');a.href=to(url);if(isCurrent)a.setAttribute('aria-current','page');if(home){a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>';}
  a.append(document.createTextNode(label));return a;}
- nav.append(link('Homepage',routes.home,!section,true));
+ nav.append(link('Homepage',routes.home,!section&&!resourceSection,true));
  nav.append(link('IELTS Academic',routes.academic,section==='academic',false));
  nav.append(link('IELTS General Training',routes.general,section==='general-training',false));
- ['Cẩm nang IELTS Speaking','Cẩm nang IELTS Writing','IELTS Vocabulary'].forEach(t=>{const s=document.createElement('span');s.className='mskim-pending';s.textContent=t;s.title='Trang đích chưa được xác nhận';nav.append(s);});
+ ['Cẩm nang IELTS Speaking','Cẩm nang IELTS Writing','IELTS Vocabulary'].forEach(t=>{const key=labels[t];nav.append(link(t,routes[key],resourceSection===key,false));});
  inner.append(top,nav);header.append(inner);
  if(document.body.firstChild)document.body.insertBefore(header,document.body.firstChild);else document.body.append(header);
  adapt();
