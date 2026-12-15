@@ -23,3 +23,15 @@
 :is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu)>a[aria-current]{color:var(--kim-header-active-color)!important}
 :is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu){flex-wrap:wrap;min-width:0}
 :is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu)>:is(a,span){white-space:normal;max-width:100%}
+
+/* MASTER 2.2: opt-in legacy landing menus; original compact headers remain intact. */
+[data-kim-full-menu]{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;width:100%;padding:5px 0;border-top:1px solid #e8edf4;text-align:left}
+[data-kim-full-menu] a{font:700 var(--kim-header-menu-size)/1.35 var(--kim-header-menu-font)!important;color:var(--kim-header-menu-color)!important;text-decoration:none;padding:5px 8px;border-radius:7px;white-space:normal}
+[data-kim-full-menu] a[aria-current]{color:var(--kim-header-active-color)!important;background:#fdf1f4}
+[data-kim-full-menu] a:hover,[data-kim-full-menu] a:focus-visible{background:#edf3f9;outline:2px solid #cdddeb;outline-offset:1px}
+body.reading-active [data-kim-full-menu],body.kim-listening-started [data-kim-full-menu],body:has(#result:not([hidden])) #homeHeader [data-kim-full-menu]{display:none!important}
+body.reading-active.kim-reading-exam:not(.review-active)>header.bar,body.kim-listening-started:not(.kim-listening-review)>header.header,#exam:has(#modeLabel[data-kim-exam="true"])>header{display:none!important}
+/* AC Writing: center mode label without altering timer or task panes. */
+body #exam .bar:has(#modeLabel[data-kim-center]){position:relative}
+body #exam .bar #modeLabel[data-kim-center]{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+@media(max-width:650px){body #exam .bar #modeLabel[data-kim-center]{position:static;transform:none;margin-inline:auto}}

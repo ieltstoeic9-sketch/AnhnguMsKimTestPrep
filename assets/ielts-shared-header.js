@@ -15,6 +15,15 @@
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
  function adapt(){
+  document.querySelectorAll('[data-kim-full-menu]').forEach(menu=>{
+   if(menu.children.length)return;
+   for(const [label,key] of Object.entries(labels)){
+    const a=document.createElement('a');a.textContent=label;a.href=to(routes[key]);
+    if((key==='academic'&&section==='academic')||(key==='general'&&section==='general-training'))a.setAttribute('aria-current','page');
+    if(isTest)a.addEventListener('click',e=>{if(!confirm('Leave this page? Please submit or save your work before leaving.'))e.preventDefault();});
+    menu.append(a);
+   }
+  });
   document.querySelectorAll(fullMenus).forEach(menu=>{
    for(const el of [...menu.children]){
     const key=labels[el.textContent.trim()];if(!key)continue;
