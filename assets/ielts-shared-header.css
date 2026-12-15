@@ -14,3 +14,12 @@
 .mskim-ielts-menu .mskim-pending{color:#64748b;cursor:default}
 .mskim-ielts-menu svg{width:15px;height:15px;flex:none}
 @media(max-width:640px){.mskim-ielts-inner{padding:6px 10px}.mskim-ielts-brand img.mskim-symbol{height:38px}.mskim-ielts-brand img.mskim-wordmark{height:39px;width:min(54vw,255px)}.mskim-ielts-menu{gap:2px}.mskim-ielts-menu a,.mskim-ielts-menu span{font-size:11px;padding:5px 6px}}
+
+/* MASTER 2.0: shared typography; do not change existing header visibility, image sizes or mode logic. */
+:root{--kim-header-menu-size:14px;--kim-header-menu-font:Arial,"Segoe UI",sans-serif;--kim-header-menu-color:#173858;--kim-header-active-color:#B82037}
+@media(max-width:650px){:root{--kim-header-menu-size:13px}}
+:is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.kim-test-header .master-compact,.site-header .full-menu,.site-header .compact-menu,.mskim-listening-mini .mskim-mini-links)>:is(a,span){font-family:var(--kim-header-menu-font)!important;font-size:var(--kim-header-menu-size)!important;font-weight:700!important;line-height:1.35!important;letter-spacing:0!important}
+:is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.kim-test-header .master-compact,.site-header .full-menu,.site-header .compact-menu,.mskim-listening-mini .mskim-mini-links)>a{color:var(--kim-header-menu-color)!important}
+:is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu)>a[aria-current]{color:var(--kim-header-active-color)!important}
+:is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu){flex-wrap:wrap;min-width:0}
+:is(.site-primary-nav,.mskim-ielts-menu,.brand-header .brand-links,.kim-test-header .master-full,.site-header .full-menu)>:is(a,span){white-space:normal;max-width:100%}
