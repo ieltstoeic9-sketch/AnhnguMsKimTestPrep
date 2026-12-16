@@ -1,0 +1,34 @@
+/* Anh ngu Ms. Kim: SITEWIDE STICKY FULL HEADER (No Exam Mode).
+   Changes only header positioning. Existing mode visibility, routes, auth,
+   layout, audio, grading, and answer keys remain controlled by each page. */
+:root { --kim-sticky-header-top: 0px; }
+body:not([data-listening-mode="exam"]) :is(
+  .mskim-ielts-header,
+  .site-header-wrap,
+  header.site-header,
+  header#siteHeader,
+  header.brand-header,
+  header#homeHeader,
+  header#practiceHeader,
+  header.header,
+  header.bar,
+  .mskim-listening-mini
+) {
+  position: sticky !important;
+  top: var(--kim-sticky-header-top) !important;
+  z-index: 900 !important;
+}
+/* Homepage and utility dashboards with their own header class / tag. */
+body:not([data-listening-mode='exam']) > :is(.header,header,.site-header-wrap,.mskim-ielts-header,.mskim-listening-mini) {
+  position: sticky !important;
+  top: var(--kim-sticky-header-top) !important;
+  z-index: 900 !important;
+}
+/* Header backgrounds, sizes, visibility and mode switching remain untouched. */
+@media print {
+  :is(.mskim-ielts-header,.site-header-wrap,header.site-header,
+      header.brand-header,header#homeHeader,header#practiceHeader,
+      .mskim-listening-mini,body>.header,body>header) {
+    position: static !important;
+  }
+}
