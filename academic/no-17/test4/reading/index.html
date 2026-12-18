@@ -1165,6 +1165,27 @@ body.review-active #right .note-completion.sentence-completion .sentence-questio
 #right .question:hover .bookmark-btn,#right .note-answer:hover .bookmark-btn,#right .bookmark-btn.on{opacity:1;visibility:visible}
 
 .ac17-study-table{border-collapse:collapse;width:100%;table-layout:auto;margin:12px 0 20px;font-size:inherit;line-height:1.6}.ac17-study-table caption{font-weight:700;text-align:center;border:1px solid #8996a8;border-bottom:0;padding:12px;font-size:1.12em}.ac17-study-table th,.ac17-study-table td{border:1px solid #8996a8;padding:10px 12px;vertical-align:top;text-align:left}.ac17-study-table th{width:23%;background:#f5f7fa}.ac17-study-table ul{margin:0;padding-left:1.25em}.ac17-study-table li{margin:4px 0}.ac17-study-table ul ul{list-style-type:disc}.ac17-study-table .gap{max-width:100%}
+
+/* AC No.17 Test 4 Q7–13: reserve a right-side bookmark rail for each table question.
+   The number and gap stay together; the icon is aligned to the gap's visual line. */
+#right .ac17-study-table .ac17-table-question{position:relative;padding-right:30px;min-height:30px;min-width:0}
+#right .ac17-study-table .note-answer{
+  display:inline-flex!important;position:static!important;align-items:center;flex-wrap:nowrap;
+  gap:4px;white-space:nowrap;vertical-align:middle;max-width:100%;border:0;padding:0;margin:0
+}
+#right .ac17-study-table .note-answer .qnum{flex:0 0 auto;margin:0}
+#right .ac17-study-table .note-answer .gap{flex:0 1 auto;min-width:0;max-width:100%;margin:0}
+#right .ac17-study-table .note-answer .bookmark-btn{
+  position:absolute!important;right:0!important;top:var(--bookmark-line-top,0px)!important;
+  margin:0!important;padding:2px!important;width:25px;min-width:25px;height:28px;min-height:28px;
+  opacity:0;visibility:hidden;pointer-events:none
+}
+#right .ac17-study-table .ac17-table-question:hover .bookmark-btn,
+#right .ac17-study-table .ac17-table-question:focus-within .bookmark-btn,
+#right .ac17-study-table .bookmark-btn.on,
+#right .ac17-study-table .bookmark-btn:focus-visible{opacity:1;visibility:visible;pointer-events:auto}
+body.review-active #right .ac17-study-table .ac17-table-question{padding-right:0}
+body.review-active #right .ac17-study-table .bookmark-btn{display:none!important}
 </style>
 <link rel="stylesheet" href="../../../../assets/ielts-shared-header.css">
 <script defer src="../../../../assets/ielts-shared-header.js" data-adapter-only></script>
@@ -2151,7 +2172,7 @@ function placeGapBookmarks(){
  if(reviewRecord)return;
  for(const button of document.querySelectorAll('#right .note-answer .bookmark-btn')){
   const marker=button.closest('.note-answer')?.querySelector('.qnum');
-  const line=button.closest('.note-completion p, .note-completion td, .note-completion li');
+  const line=button.closest('.ac17-table-question, .note-completion p, .note-completion td, .note-completion li');
   if(!marker||!line)continue;
   const y=marker.getBoundingClientRect().top-line.getBoundingClientRect().top;
   const top=Math.max(0,Math.round(y+(marker.getBoundingClientRect().height-button.offsetHeight)/2));
@@ -2184,7 +2205,7 @@ function ac18Summary3(){return '<div class="note-completion summary-notes"><h3>T
 '<p>Although operators of large satellite constellations accept that they have obligations as stewards of space, Holger Krag points out that the operators that become '+gapHTML(35)+' are unlikely to prioritise removing their satellites from space.</p></div>';}
 
 
-function t4GreenSummary(){return '<table class="ac17-study-table"><caption>The study carried out by Rocha’s team</caption><tbody><tr><th scope="row">Aim</th><td><ul><li>to investigate the feeding habits of bats in farmland near the Ranomafana National Park</li></ul></td></tr><tr><th scope="row">Method</th><td><ul><li>ultrasonic recording to identify favourite feeding spots</li><li>DNA analysis of bat '+gapHTML(7)+'</li></ul></td></tr><tr><th scope="row">Findings</th><td><ul><li>the bats<ul><li>were most active in rice fields located on hills</li><li>ate pests of rice, '+gapHTML(8)+', sugarcane, nuts and fruit</li><li>prevent the spread of disease by eating '+gapHTML(9)+' and blackflies</li></ul></li><li>local attitudes to bats are mixed:<ul><li>they provide food rich in '+gapHTML(10)+'</li><li>the buildings where they roost become '+gapHTML(11)+'</li><li>they play an important role in local '+gapHTML(12)+'</li></ul></li></ul></td></tr><tr><th scope="row">Recommendation</th><td><ul><li>farmers should provide special '+gapHTML(13)+' to support the bat population</li></ul></td></tr></tbody></table>';}
+function t4GreenSummary(){return '<table class="ac17-study-table"><caption>The study carried out by Rocha’s team</caption><tbody><tr><th scope="row">Aim</th><td><ul><li>to investigate the feeding habits of bats in farmland near the Ranomafana National Park</li></ul></td></tr><tr><th scope="row">Method</th><td><ul><li>ultrasonic recording to identify favourite feeding spots</li><li class="ac17-table-question">DNA analysis of bat '+gapHTML(7)+'</li></ul></td></tr><tr><th scope="row">Findings</th><td><ul><li>the bats<ul><li>were most active in rice fields located on hills</li><li class="ac17-table-question">ate pests of rice, '+gapHTML(8)+', sugarcane, nuts and fruit</li><li class="ac17-table-question">prevent the spread of disease by eating '+gapHTML(9)+' and blackflies</li></ul></li><li>local attitudes to bats are mixed:<ul><li class="ac17-table-question">they provide food rich in '+gapHTML(10)+'</li><li class="ac17-table-question">the buildings where they roost become '+gapHTML(11)+'</li><li class="ac17-table-question">they play an important role in local '+gapHTML(12)+'</li></ul></li></ul></td></tr><tr><th scope="row">Recommendation</th><td><ul><li class="ac17-table-question">farmers should provide special '+gapHTML(13)+' to support the bat population</li></ul></td></tr></tbody></table>';}
 function t4RomanSummary(){return '<div class="note-completion summary-notes"><h3>Demographic reconstruction of two German communities</h3><p>The database that Ogilvie and her team has compiled sheds light on the lives of a range of individuals, as well as those of their '+gapHTML(19)+', over a 300-year period. For example, Ana Regina and Magdalena Riethmüllerin were reprimanded for reading while they should have been paying attention to a '+gapHTML(20)+'. There was also Juliana Schweickherdt, who came to the notice of the weavers’ guild in the year 1752 for breaking guild rules. As a punishment, she was later given a '+gapHTML(21)+'. Cases like this illustrate how the guilds could prevent '+gapHTML(22)+' and stop skilled people from working.</p></div>';}
 function t4SummaryWegener(){return '<div class="note-completion summary-notes"><h3>How the research was carried out</h3><p>The researchers started by testing Gareyev’s '+gapHTML(37)+'; for example, he was required to recall a string of '+gapHTML(38)+' in order and also in reverse order. Although his performance was normal, scans showed an unusual amount of '+gapHTML(39)+' within the areas of Gareyev’s brain that are concerned with directing attention. In addition, the scans raised the possibility of unusual strength in the parts of his brain that deal with '+gapHTML(40)+' input.</p></div>';}
 function t3Matrix(first,last,letters){const rows=[];for(let q=first;q<=last;q++)rows.push('<tr id="q'+q+'"><td class="prompt-cell"><div class="prompt-inner"><span class="qnum">'+q+'</span><span class="matrix-text">'+esc(qs[q])+'</span>'+bookmarkButton(q)+'</div></td>'+[...letters].map(letter=>'<td><label class="matrix-radio"><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+letter+'" '+(state.answers[q]===letter?'checked':'')+'></label></td>').join('')+'</tr>');return '<div class="table-responsive"><table class="matching-matrix"><thead><tr><th class="prompt-head">Questions</th>'+[...letters].map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
