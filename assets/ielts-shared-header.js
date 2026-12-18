@@ -1,4 +1,4 @@
-/* Shared Header MASTER 2.5 — account row for learner pages; read-only Firebase session. */
+/* Shared Header MASTER 2.6 — account row for learner pages; read-only Firebase session. */
 (()=>{'use strict';
  const script=document.currentScript;
  if(!script)return;
@@ -14,6 +14,38 @@
  const resourceSection=[...resources].find(key=>location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL(routes[key],base).pathname.replace(/\/$/,''));
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
+ // MASTER 2.6: a tab-local, short-lived DISPLAY cache only. No tokens,
+ // credentials, permissions, assessment data or Firebase access decisions.
+ const cacheKey='kim.header.account.v1:'+base.pathname;
+ const epochKey=cacheKey+':invalidate';
+ const ttl=15*60*1000;
+ function epoch(){try{return localStorage.getItem(epochKey)||'';}catch{return '';}}
+ function clearCache(broadcast=false){
+  try{sessionStorage.removeItem(cacheKey);}catch{}
+  if(broadcast)try{localStorage.setItem(epochKey,Date.now()+':'+Math.random());}catch{}
+ }
+ function readCache(){
+  try{
+   const raw=sessionStorage.getItem(cacheKey);if(!raw)return null;
+   const v=JSON.parse(raw),age=Date.now()-v.at;
+   if(v.v!==1||typeof v.uid!=='string'||!v.uid||!['student','admin'].includes(v.role)||
+      typeof v.label!=='string'||!v.label||v.label.length>128||!Number.isFinite(age)||age<0||age>ttl||v.epoch!==epoch()){
+    clearCache();return null;
+   }
+   return v;
+  }catch{clearCache();return null;}
+ }
+ function saveCache(uid,role,label){
+  if(typeof uid!=='string'||!uid||!['student','admin'].includes(role)||typeof label!=='string'||!label||label.length>128)return;
+  try{sessionStorage.setItem(cacheKey,JSON.stringify({v:1,uid,role,label,at:Date.now(),epoch:epoch()}));}catch{}
+ }
+ const accountRoute=role=>role==='admin'?'admin/':'student/';
+ const accountCaption=role=>role==='admin'?'TEACHER DASHBOARD':'MY TEST HISTORY';
+ window.KimHeaderAccountCache=Object.freeze({read:readCache,save:saveCache,clear:clearCache});
+ // The original Student Portal owns logout; invalidate the display cache first.
+ document.addEventListener('click',e=>{
+  if(e.target.closest?.('#logout')&&studentPage)clearCache(true);
+ },true);
  // Account display mirrors the homepage. Never touch test state or sign-in state.
  function isHistoryExam(){
   const body=document.body;
@@ -35,8 +67,23 @@
   return a;
  }
  function addAccounts(){
-  // Homepage already implements the verified account row, including logout.
-  if(document.querySelector('#accountArea'))return;
+  // Homepage owns real auth, navigation gating and logout. Paint its account
+  // row alone from the cache while its verified module is loading.
+  const nativeArea=document.querySelector('#accountArea');
+  if(nativeArea){
+   const cached=readCache();
+   if(cached&&document.body.classList.contains('auth-pending')){
+    const label=document.createElement('span');label.className='account-label';label.textContent=cached.label;
+    const a=document.createElement('a');a.href=to(accountRoute(cached.role));a.textContent=accountCaption(cached.role);
+    nativeArea.replaceChildren(label,a);document.body.classList.add('kim-cached-account');
+   }
+   window.addEventListener('storage',e=>{
+    if(e.key===epochKey){clearCache();if(document.body.classList.contains('auth-pending')){
+     document.body.classList.remove('kim-cached-account');nativeArea.replaceChildren();
+    }}
+   });
+   return;
+  }
   const rows=new Set(document.querySelectorAll('.mskim-ielts-brandline,header.site-header .brandline,header .brand-logo-row,header .master-brandline,header.header > .container'));
   // A few older Listening pages have a compact brand outside a header.
   document.querySelectorAll('.mskim-listening-mini').forEach(row=>rows.add(row));
@@ -73,7 +120,10 @@
    row.append(area);areas.push(area);
   }
   if(!areas.length)return;
+  let displayed='';
   function render(label,route,caption){
+   const key=JSON.stringify([label,route,caption]);
+   if(key===displayed)return;displayed=key;
    for(const area of areas){
     area.replaceChildren();
     if(label){const span=document.createElement('span');span.className='kim-account-label';span.textContent=label;area.append(span);}
@@ -89,11 +139,19 @@
   }
   const guest=()=>render('',portalPage||studentPage?null:'portal/','STUDENT LOGIN');
   let revision=0;
+  let cached=readCache();
+  // The login form never displays a previous account optimistically.
+  if(cached&&!portalPage)render(cached.label,accountRoute(cached.role),accountCaption(cached.role));
+  function invalidate(broadcast=false){cached=null;clearCache(broadcast);guest();}
+  window.addEventListener('storage',e=>{
+   if(e.key===epochKey){revision++;invalidate();}
+  });
   Promise.all([import(to('shared/firebase.js')),import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')])
    .then(([{auth,db,roleFor},{onAuthStateChanged},{doc,getDoc}])=>{
     onAuthStateChanged(auth,async user=>{
      const current=++revision;
-     if(!user){guest();return;}
+     if(!user){invalidate(!!cached);return;}
+     if(cached&&cached.uid!==user.uid)invalidate();
      try{
       const role=await roleFor(user);
       let label='',route='',caption='';
@@ -102,10 +160,11 @@
        const profile=snap.data()||{};label='✓ @'+(profile.username||'student');route='student/';caption='MY TEST HISTORY';
       }else if(role==='admin'){label='✓ Admin';route='admin/';caption='TEACHER DASHBOARD';}
       if(current!==revision)return;
-      if(route)render(label,route,caption);else guest();
-     }catch(err){if(current===revision)guest();console.warn('Header account unavailable:',err);}
-    },()=>{revision++;guest();});
-   }).catch(err=>{guest();console.warn('Header account unavailable:',err);});
+      if(route){saveCache(user.uid,role,label);cached=readCache();render(label,route,caption);}
+      else invalidate(!!cached);
+     }catch(err){if(current===revision)invalidate();console.warn('Header account unavailable:',err);}
+    },()=>{revision++;invalidate();});
+   }).catch(err=>{invalidate();console.warn('Header account unavailable:',err);});
  }
  function adapt(){
   document.querySelectorAll('[data-kim-full-menu]').forEach(menu=>{

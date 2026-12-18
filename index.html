@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IELTS Academic and General Training practice tests – Anh ngữ Ms. Kim"><title>IELTS Practice Tests | Anh ngữ Ms. Kim</title><link rel="stylesheet" href="assets/style.css"><style>
 /* Homepage auth gate; existing branding/layout styles are unchanged. */
 body.auth-pending main, body.auth-pending footer, body.auth-pending .header-right {display:none!important}
+body.auth-pending.kim-cached-account #accountArea{display:flex!important}
 #authGate {padding:32px 18px;text-align:center;color:#102b50;font:600 16px Aptos,"Segoe UI",Arial,sans-serif}
 #authGate a {color:#be263b;margin-left:10px}
 body:not(.auth-pending) #authGate {display:none}
@@ -76,8 +77,16 @@ import {doc, getDoc} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-fi
 
 const gate = document.getElementById('authGate');
 const area = document.getElementById('accountArea');
-let handled = false;
+let revision = 0;
+const cache = window.KimHeaderAccountCache;
+function clearCached(broadcast=false) {
+  cache?.clear(broadcast);
+  document.body.classList.remove('kim-cached-account');
+  if(document.body.classList.contains('auth-pending')) area.replaceChildren();
+}
 function showError() {
+  document.body.classList.add('auth-pending');
+  clearCached();
   gate.innerHTML = '';
   gate.append(document.createTextNode('Không thể kiểm tra đăng nhập. Hãy kiểm tra kết nối hoặc '));
   const link = document.createElement('a');
@@ -86,31 +95,34 @@ function showError() {
   gate.append(link);
 }
 onAuthStateChanged(auth, async (user) => {
-  if (handled) return;
-  if (!user) { handled = true; location.replace('portal/'); return; }
+  const current=++revision;
+  if (!user) { clearCached(!!cache?.read()); location.replace('portal/'); return; }
+  const previous=cache?.read();
+  if(previous && previous.uid!==user.uid){document.body.classList.add('auth-pending');clearCached();}
   try {
     const role = await roleFor(user);
+    if(current!==revision)return;
     if (role !== 'student' && role !== 'admin') {
-      handled = true;
+      clearCached(true);
       await signOut(auth);
       location.replace('portal/');
       return;
     }
-    handled = true;
-    area.replaceChildren();
+    let accountLabel;
     if (role === 'student') {
       const snap = await getDoc(doc(db, 'students', user.uid));
       const profile = snap.data() || {};
-      const label = document.createElement('span');
-      label.className = 'account-label';
-      label.textContent = '✓ @' + (profile.username || 'student');
-      area.append(label);
+      accountLabel = '✓ @' + (profile.username || 'student');
     } else {
-      const label = document.createElement('span');
-      label.className = 'account-label';
-      label.textContent = '✓ Admin';
-      area.append(label);
+      accountLabel = '✓ Admin';
     }
+    if(current!==revision)return;
+    cache?.save(user.uid,role,accountLabel);
+    area.replaceChildren();
+    const label = document.createElement('span');
+    label.className = 'account-label';
+    label.textContent = accountLabel;
+    area.append(label);
     const dashboard = document.createElement('a');
     dashboard.href = role === 'admin' ? 'admin/' : 'student/';
     dashboard.textContent = role === 'admin' ? 'TEACHER DASHBOARD' : 'MY TEST HISTORY';
@@ -120,16 +132,18 @@ onAuthStateChanged(auth, async (user) => {
     logout.textContent = 'LOG OUT';
     logout.addEventListener('click', async () => {
       logout.disabled = true;
-      try { await signOut(auth); location.replace('portal/'); }
+      try { clearCached(true); await signOut(auth); location.replace('portal/'); }
       catch (error) { logout.disabled = false; alert('Đăng xuất chưa thành công. Thử lại.'); }
     });
     area.append(logout);
-    document.body.classList.remove('auth-pending');
+    document.body.classList.remove('auth-pending','kim-cached-account');
   } catch (error) {
+    if(current!==revision)return;
     console.error('Homepage Firebase account check failed:', error);
     showError();
   }
 }, error => {
+  revision++;
   console.error('Homepage Firebase session failed:', error);
   showError();
 });
