@@ -14,7 +14,7 @@
  const resourceSection=[...resources].find(key=>location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL(routes[key],base).pathname.replace(/\/$/,''));
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
- // MASTER 2.3: Test History is test-page only. Opens in a new tab
+ // MASTER 2.4: Test History on every student-facing shared header. Opens in a new tab
  // so unsaved work, audio, and the current attempt remain in their own tab.
  function isHistoryExam(){
   const body=document.body;
@@ -25,14 +25,13 @@
   return !!activeWriting&&(activeWriting.dataset.kimExam==='true'||activeWriting.textContent.trim()==='Exam Mode');
  }
  function addTestHistory(){
-  if(!isTest)return;
   const skill=path.match(/\/(listening|reading|writing)(?:\/|$)/)?.[1];
   function appendHistory(parent,extra=''){
    if(!parent||parent.querySelector(':scope > [data-kim-test-history]'))return;
    const a=document.createElement('a');
    a.href=to('student/');a.textContent='Test History';
    a.target='_blank';a.rel='noopener noreferrer';
-   a.className='kim-test-history'+(extra?' '+extra:'');
+   a.className='kim-test-history'+(parent.classList.contains('site-primary-nav')?' site-nav-link':'')+(extra?' '+extra:'');
    a.setAttribute('data-kim-test-history','');
    a.setAttribute('aria-label','Test History (opens in a new tab)');
    // A history tab does not leave this attempt. Keep the old leave
@@ -42,6 +41,7 @@
   }
   // Modern landing, practice and review menus, including compact headers.
   document.querySelectorAll(fullMenus+',.site-header .compact-menu,.mskim-listening-mini .mskim-mini-links,[data-kim-full-menu]').forEach(menu=>appendHistory(menu));
+  if(!isTest)return;
   // Existing legacy data-kim-full-menu is hidden after START. Add small,
   // mode-gated links instead of changing any original header display rules.
   document.querySelectorAll('header:has(> [data-kim-full-menu])').forEach(h=>{

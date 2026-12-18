@@ -66,3 +66,7 @@ body.reading-active:not(.review-active):is(.mode-exam,.kim-reading-exam) a.kim-t
 body:has(#exam:not([hidden]) #modeLabel[data-kim-exam="true"]) a.kim-test-history,
 body:has(#exam:not([hidden]) #practiceHeader[hidden]) a.kim-test-history,
 :fullscreen a.kim-test-history{display:none!important}
+
+/* MASTER 2.4 — compact navigation on the standalone student-login page. */
+.kim-portal-history-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px 16px;flex-wrap:wrap}
+.kim-portal-history-nav a.kim-test-history{padding:5px 8px;border-radius:6px}
