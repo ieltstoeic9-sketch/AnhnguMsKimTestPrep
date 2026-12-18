@@ -14,6 +14,49 @@
  const resourceSection=[...resources].find(key=>location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL(routes[key],base).pathname.replace(/\/$/,''));
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
+ // MASTER 2.3: Test History is test-page only. Opens in a new tab
+ // so unsaved work, audio, and the current attempt remain in their own tab.
+ function isHistoryExam(){
+  const body=document.body;
+  if(body.dataset.listeningMode==='exam')return true;
+  if(body.classList.contains('reading-active')&&!body.classList.contains('review-active')&&
+     (body.classList.contains('mode-exam')||body.classList.contains('kim-reading-exam')))return true;
+  const activeWriting=document.querySelector('#exam:not([hidden]) #modeLabel');
+  return !!activeWriting&&(activeWriting.dataset.kimExam==='true'||activeWriting.textContent.trim()==='Exam Mode');
+ }
+ function addTestHistory(){
+  if(!isTest)return;
+  const skill=path.match(/\/(listening|reading|writing)(?:\/|$)/)?.[1];
+  function appendHistory(parent,extra=''){
+   if(!parent||parent.querySelector(':scope > [data-kim-test-history]'))return;
+   const a=document.createElement('a');
+   a.href=to('student/');a.textContent='Test History';
+   a.target='_blank';a.rel='noopener noreferrer';
+   a.className='kim-test-history'+(extra?' '+extra:'');
+   a.setAttribute('data-kim-test-history','');
+   a.setAttribute('aria-label','Test History (opens in a new tab)');
+   // A history tab does not leave this attempt. Keep the old leave
+   // confirmation on all other links; block access from the exam UI.
+   a.addEventListener('click',e=>{if(isHistoryExam())e.preventDefault();e.stopImmediatePropagation();},true);
+   parent.append(a);
+  }
+  // Modern landing, practice and review menus, including compact headers.
+  document.querySelectorAll(fullMenus+',.site-header .compact-menu,.mskim-listening-mini .mskim-mini-links,[data-kim-full-menu]').forEach(menu=>appendHistory(menu));
+  // Existing legacy data-kim-full-menu is hidden after START. Add small,
+  // mode-gated links instead of changing any original header display rules.
+  document.querySelectorAll('header:has(> [data-kim-full-menu])').forEach(h=>{
+   if(skill==='reading')appendHistory(h,'kim-history-fallback kim-history-reading');
+   if(skill==='listening'){
+    appendHistory(h,'kim-history-fallback kim-history-listening-review');
+    appendHistory(document.querySelector('.sticky'),'kim-history-fallback kim-history-listening-practice');
+   }
+   if(skill==='writing'&&h.id==='homeHeader'&&!h.querySelector('.brand-links'))appendHistory(h,'kim-history-fallback kim-history-writing-result');
+  });
+  if(skill==='writing'){
+   const h=document.querySelector('#exam > header');
+   if(h&&!h.querySelector('nav'))appendHistory(h,'kim-history-writing-practice');
+  }
+ }
  function adapt(){
   document.querySelectorAll('[data-kim-full-menu]').forEach(menu=>{
    if(menu.children.length)return;
@@ -41,6 +84,7 @@
     el.replaceWith(a);
    }
   });
+  addTestHistory();
  }
  if(adapterOnly||document.querySelector('.mskim-ielts-header')){adapt();return;}
  const header=document.createElement('header');

@@ -35,3 +35,34 @@ body.reading-active.kim-reading-exam:not(.review-active)>header.bar,body.kim-lis
 body #exam .bar:has(#modeLabel[data-kim-center]){position:relative}
 body #exam .bar #modeLabel[data-kim-center]{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
 @media(max-width:650px){body #exam .bar #modeLabel[data-kim-center]{position:static;transform:none;margin-inline:auto}}
+
+
+/* MASTER 2.3 — Test History. Match existing navigation; no changes to
+   question panels, timers, header visibility, auth or submission. */
+a.kim-test-history{
+ font:700 var(--kim-header-menu-size)/1.35 var(--kim-header-menu-font)!important;
+ color:var(--kim-header-menu-color)!important;text-decoration:none;white-space:nowrap;
+}
+a.kim-test-history:hover,a.kim-test-history:focus-visible{
+ background:#edf3f9;outline:2px solid #cdddeb;outline-offset:1px;border-radius:6px;
+}
+a.kim-history-fallback{display:none!important}
+a.kim-history-fallback,a.kim-history-writing-practice{
+ padding:5px 10px;border:1px solid #cbd8e7;border-radius:6px;background:#edf3f9;
+ width:max-content;max-width:100%;margin:4px 0;align-items:center;
+}
+a.kim-history-writing-practice{display:inline-flex}
+body.reading-active:not(.mode-exam):not(.kim-reading-exam) a.kim-history-reading,
+body.review-active a.kim-history-reading,
+body[data-listening-mode="review"] a.kim-history-listening-review,
+body[data-listening-mode="practice"] a.kim-history-listening-practice,
+body:has(#result:not([hidden])) #homeHeader a.kim-history-writing-result{
+ display:inline-flex!important;
+}
+body[data-listening-mode="practice"] a.kim-history-listening-practice{margin:4px 8px;}
+/* Exam hard exclusion: cover all audited mode markers, but preserve Review. */
+body[data-listening-mode="exam"] a.kim-test-history,
+body.reading-active:not(.review-active):is(.mode-exam,.kim-reading-exam) a.kim-test-history,
+body:has(#exam:not([hidden]) #modeLabel[data-kim-exam="true"]) a.kim-test-history,
+body:has(#exam:not([hidden]) #practiceHeader[hidden]) a.kim-test-history,
+:fullscreen a.kim-test-history{display:none!important}
