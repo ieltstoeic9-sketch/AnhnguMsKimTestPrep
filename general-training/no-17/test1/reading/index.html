@@ -733,15 +733,7 @@ body:not(.review-active) #right .matching-matrix tr:has(input:checked) .qnum{bac
  .dairy-table th:first-child,.dairy-table td:first-child{width:48%!important}.dairy-table th:nth-child(2){width:52%!important}.dairy-table tbody tr:nth-child(-n+3) td{border-bottom:0}.dairy-table tbody tr:nth-child(n+2):nth-child(-n+4) td{border-top:0}.dairy-table td p{margin-top:16px}.dairy-table .note-answer{max-width:100%;white-space:nowrap}.dairy-table .gap{min-width:35px;width:clamp(45px,8vw,120px)}
 </style><style>
 #left .passage-section p{white-space:pre-line}
-.places-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;text-align:left;padding:8px 12px 12px}
-.places-list strong{color:#173858}
-#right .places-matrix .prompt-head,#right .places-matrix .prompt-cell{width:44%}
-#right .places-matrix th.option-head{width:7%}
-#right .tfng-matrix .prompt-head,#right .tfng-matrix .prompt-cell{width:55%}
-#right .tfng-matrix th.option-head{width:15%;font-size:clamp(10px,1vw,13px)}
 .nav-passage-layout.has-two-passages.has-three-passages{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:900px){.places-list{grid-template-columns:1fr}#right .places-matrix .prompt-head,#right .places-matrix .prompt-cell{width:44%}}
-body.review-active #right .places-matrix .prompt-cell,body.review-active #right .tfng-matrix .prompt-cell{width:100%}
 </style>
 <link rel="stylesheet" href="../../../../assets/ielts-shared-header.css">
 <script defer src="../../../../assets/ielts-shared-header.js" data-adapter-only></script>
@@ -1093,7 +1085,7 @@ function selectReviewEvidence(q){
  if(spans.length){const pane=$('left');pane.scrollTo({top:Math.max(0,spans[0].getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-40),behavior:'smooth'});}
 }
 function normAnswer(v){return String(v??'').trim().toLowerCase();}
-function reviewQuestionType(q){return q<=10?'matrix':q<=27?'summary-gap':q<=32?'heading':q<=36?'summary-gap':'mc';}
+function reviewQuestionType(q){return q<=5?'places':q<=10?'mc':q<=27?'summary-gap':q<=32?'heading':q<=36?'summary-gap':'mc';}
 function makeReviewGapLine(kind,text){
   const line=document.createElement('span');
   line.className='review-gap-text '+kind;
@@ -1128,7 +1120,8 @@ function applyChoiceReview(q,item){
     if(item.isCorrect!==true && student && value===student)label.classList.add('review-option-wrong');
   });
 }
-function headingMarkup(id){
+function headingMarkup(id,q){
+  if(q>=1&&q<=5){const key=String(id||'').trim().toUpperCase(),idx=key.length===1?'ABCDEFGH'.indexOf(key):-1;return idx>=0?'<b>'+key+'</b> · '+esc(DATA.places[idx]):esc(String(id||'')||'(blank)');}
   const idx=HEADING_IDS.indexOf(String(id||'').trim().toLowerCase());
   return idx>=0?'<b>'+HEADING_IDS[idx]+'</b> · '+esc(DATA.headings[idx]):esc(String(id||'')||'(blank)');
 }
@@ -1145,17 +1138,17 @@ function applyHeadingReview(q,item){
   if(item.isCorrect===true){
     const chip=document.createElement('span');
     chip.className='review-heading-chip correct';
-    chip.innerHTML=headingMarkup(correct||student);
+    chip.innerHTML=headingMarkup(correct||student,q);
     stack.append(chip);
   }else{
     const wrong=document.createElement('span');
     wrong.className='review-heading-chip wrong';
-    wrong.innerHTML=headingMarkup(student||'(blank)');
+    wrong.innerHTML=headingMarkup(student||'(blank)',q);
     stack.append(wrong);
     if(correct){
       const ok=document.createElement('span');
       ok.className='review-heading-chip correct';
-      ok.innerHTML=headingMarkup(correct);
+      ok.innerHTML=headingMarkup(correct,q);
       stack.append(ok);
     }
   }
@@ -1165,7 +1158,7 @@ function applyInlineReviewState(q,item){
   const kind=reviewQuestionType(q);
   if(kind==='mc'||kind==='matrix')applyChoiceReview(q,item);
   else if(kind==='flow-gap'||kind==='table-gap'||kind==='summary-gap')applyGapReview(q,item);
-  else if(kind==='heading')applyHeadingReview(q,item);
+  else if(kind==='heading'||kind==='places')applyHeadingReview(q,item);
 }
 
 function makeReviewEvidenceDetail(q,item){
@@ -1209,6 +1202,7 @@ function decorateReview(){
     const gapType=type==='flow-gap'||type==='table-gap'||type==='summary-gap';
     const detail=makeReviewEvidenceDetail(q,item);
     if(type==='heading'){const dock=document.querySelector('.heading-review-details')||document.getElementById('right').appendChild(Object.assign(document.createElement('div'),{className:'heading-review-details'}));if(detail)dock.append(detail);continue;}
+    if(type==='places'){if(detail)holder.append(detail);continue;}
     if(gapType){
       // The inline coloured answer conveys the result; no labels, ticks, or crosses.
       appendGapEvidence(holder,detail);
@@ -1306,19 +1300,27 @@ function activateQuestion(q){
   const target=$('q'+q);if(target)target.classList.add('active-question');
   if(reviewRecord)selectReviewEvidence(q);
 }
-function reviewMatrix(first,last,options){
- const rows=[];
- for(let q=first;q<=last;q++){
-   rows.push('<tr id="q'+q+'"><td class="prompt-cell"><div class="prompt-inner"><span class="qnum">'+q+'</span><span class="matrix-text">'+esc(qs[q])+'</span>'+bookmarkButton(q)+'</div></td>'+options.map(letter=>'<td><label class="matrix-radio" aria-label="Question '+q+', option '+letter+'"><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+letter+'" '+(state.answers[q]===letter?'checked':'')+'></label></td>').join('')+'</tr>');
- }
- return '<table class="matching-matrix'+(first===1?' places-matrix':' tfng-matrix')+'" aria-label="Questions '+first+' to '+last+'"><thead><tr><th class="prompt-head">Questions</th>'+options.map(a=>'<th class="option-head">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
-}
 const gapHTML=q=>'<span class="note-answer question" id="q'+q+'"><span class="qnum">'+q+'</span> <input class="gap" data-q="'+q+'" aria-label="Answer '+q+'" value="'+esc(state.answers[q]||'')+'" maxlength="90" autocomplete="off" spellcheck="false">'+bookmarkButton(q)+'</span>';
 function fillText(t){return esc(t).replace(/\{(\d+)\}/g,(_,q)=>gapHTML(Number(q)));}
 function notesCompletion(){return '<div class="note-completion summary-notes"><h3>How to become more organised at work</h3>'+DATA.notes.map(([title,rows])=>'<h4>'+esc(title)+'</h4><ul>'+rows.map(t=>'<li><p>'+fillText(t)+'</p></li>').join('')+'</ul>').join('')+'</div>';}
 function sentenceCompletion(list){return '<div class="note-completion sentence-completion">'+list.map(t=>'<p>'+fillText(t)+'</p>').join('')+'</div>';}
 function summaryCompletion(){return '<div class="note-completion summary-notes"><h3>The problem of providing artificial lighting in coal mines</h3>'+DATA.summary.map(t=>'<p>'+fillText(t)+'</p>').join('')+'</div>';}
-function placesList(){return '<div class="headings-list"><h3>List of Places</h3><div class="places-list">'+DATA.places.map((p,i)=>'<div><strong>'+String.fromCharCode(65+i)+'</strong> · '+esc(p)+'</div>').join('')+'</div></div>';}
+const PLACE_IDS=Array.from('ABCDEFGH');
+function placeSlot(q){
+ const key=String(state.answers[q]||'').toUpperCase(),i=PLACE_IDS.indexOf(key),valid=i>=0;
+ return '<div class="heading-slot '+(valid?'filled':'')+'" data-drop-q="'+q+'" tabindex="0" aria-label="Answer '+q+'">'+
+ (valid?'<span class="heading-slot-text" draggable="'+(!state.done&&!reviewRecord)+'" data-drag-heading="'+key+'" data-drag-from-q="'+q+'"><b>'+key+'</b> · '+esc(DATA.places[i])+'</span>':'')+'</div>';
+}
+function placesMatching(){
+ const used=Array.from({length:5},(_,i)=>String(state.answers[i+1]||'').toUpperCase());
+ const cards=DATA.places.map((name,i)=>{const id=PLACE_IDS[i];return used.includes(id)?'':'<div class="heading-option" data-drag-heading="'+id+'" draggable="'+(!state.done&&!reviewRecord)+'" tabindex="0"><strong>'+id+'</strong> · '+esc(name)+'</div>';}).join('');
+ const questions=Array.from({length:5},(_,i)=>{const q=i+1;return '<div class="question people-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div>'+placeSlot(q)+'</div>';}).join('');
+ return '<div class="people-matching places-matching"><h3>List of Places</h3><div class="heading-bank" data-person-bank="true" aria-label="Return a selected place here to clear the answer">'+cards+'</div><div class="people-questions">'+questions+'</div></div>';
+}
+function tfngQuestion(q){
+ const options=['TRUE','FALSE','NOT GIVEN'];
+ return '<div class="question mc-question" id="q'+q+'"><div class="qhead"><span class="qnum">'+q+'</span><p>'+esc(qs[q])+'</p>'+bookmarkButton(q)+'</div><div class="answers">'+options.map(op=>'<label><input type="radio" name="q'+q+'" data-q="'+q+'" value="'+op+'" '+(state.answers[q]===op?'checked':'')+'><span>'+op+'</span></label>').join('')+'</div></div>';
+}
 function headingsBank(){
  const cards=DATA.headings.map((title,i)=>{
   const id=HEADING_IDS[i];
@@ -1492,8 +1494,8 @@ function scheduleGapBookmarks(){
 window.addEventListener('resize',scheduleGapBookmarks);
 function render(){document.body.classList.toggle('practice-compact-nav',state.mode==='practice'&&!reviewRecord);document.body.classList.toggle('mode-practice',state.mode==='practice');document.body.classList.toggle('mode-exam',state.mode==='exam');hideHighlightPopup();const [a,b]=rng(state.section);if(!Number.isInteger(activeQuestion)||activeQuestion<a||activeQuestion>b)activeQuestion=a;const [start,end]=qgroup(activeQuestion);$('which').textContent='SECTION '+(state.section+1);if(!reviewRecord)$('finish').classList.toggle('hidden',state.mode==='exam'&&!state.done);passage();let out='';for(let q=start;q<=end;q++){
  if(directions[q])out+=guide(q);
- if(q===1){out+=placesList()+reviewMatrix(1,5,Array.from('ABCDEFGH'));q=5;}
- else if(q===6){out+=reviewMatrix(6,10,['TRUE','FALSE','NOT GIVEN']);q=10;}
+ if(q===1){out+=placesMatching();q=5;}
+ else if(q<=10){out+=tfngQuestion(q);}
  else if(q===11){out+=sentenceCompletion(DATA.sent1);q=14;}
  else if(q===15){out+=sentenceCompletion(DATA.sent2);q=20;}
  else if(q===21){out+=notesCompletion();q=27;}
@@ -1532,11 +1534,21 @@ function updateHeadingWithoutJump(update){
  update();render();$('left').scrollTop=leftTop;$('right').scrollTop=rightTop;
  window.scrollTo({left:pageX,top:pageY,behavior:'instant'});persist();
 }
-function assignHeading(q,id,fromQ=null){if(!headingEditable()||q<28||q>32||!HEADING_IDS.includes(id)||fromQ!==null||Array.from({length:5},(_,i)=>28+i).some(n=>n!==q&&state.answers[n]===id))return;updateHeadingWithoutJump(()=>{state.answers[q]=id;activeQuestion=q;});}
+function matchingGroup(q){
+ if(q>=1&&q<=5)return {ids:PLACE_IDS,first:1,last:5};
+ if(q>=28&&q<=32)return {ids:HEADING_IDS,first:28,last:32};
+ return null;
+}
+function assignHeading(q,id,fromQ=null){
+ const group=matchingGroup(q);
+ if(!headingEditable()||!group||!group.ids.includes(id)||fromQ!==null)return;
+ if(Array.from({length:group.last-group.first+1},(_,i)=>group.first+i).some(n=>n!==q&&state.answers[n]===id))return;
+ updateHeadingWithoutJump(()=>{state.answers[q]=id;activeQuestion=q;});
+}
 let headingDragId=null,headingDragFromQ=null;
 function resetPeopleDropFeedback(){document.querySelectorAll('.drag-over,.person-bank-drop-over').forEach(el=>el.classList.remove('drag-over','person-bank-drop-over'));}
 function returnPersonToBank(q){
- if(!headingEditable()||q<28||q>32||!state.answers[q])return;
+ if(!headingEditable()||!matchingGroup(q)||!state.answers[q])return;
  updateHeadingWithoutJump(()=>{delete state.answers[q];activeQuestion=q;});
 }
 document.addEventListener('dragstart',e=>{
