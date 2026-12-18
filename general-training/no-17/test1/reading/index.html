@@ -55,7 +55,8 @@
 .bookmark-btn.on{color:#c92e35}
 .bookmark-btn.on svg{fill:#c92e35;stroke:#c92e35}
 #right .bookmark-btn{opacity:0;visibility:hidden;transition:opacity .13s ease}
-#right .bookmark-btn.on,#right .question.active-question .bookmark-btn,#right .matching-matrix tr.active-question .bookmark-btn,#right .bookmark-btn:focus-visible{opacity:1;visibility:visible}
+/* A navigator-selected question is not a bookmark. Reveal the icon on interaction or explicit marking only. */
+#right .bookmark-btn.on,#right .question:focus-within .bookmark-btn,#right .matching-matrix tr:focus-within .bookmark-btn,#right .bookmark-btn:focus-visible{opacity:1;visibility:visible}
 @media(hover:hover) and (pointer:fine){#right .question:hover .bookmark-btn,#right .matching-matrix tr:hover .bookmark-btn{opacity:1;visibility:visible}}
 .matching-matrix .bookmark-btn{margin-left:auto}
 .note-answer .bookmark-btn{vertical-align:middle}
@@ -681,8 +682,7 @@ body:not(.review-active) #right .matching-matrix tr:has(input:checked) .qnum{bac
 #left .paragraph-heading-row .bookmark-btn{opacity:0;visibility:hidden;transition:opacity .13s ease}
 #left .paragraph-heading-row:hover .bookmark-btn,
 #left .paragraph-heading-row:focus-within .bookmark-btn,
-#left .paragraph-heading-row .bookmark-btn.on,
-#left .paragraph-heading-row.active-question .bookmark-btn{opacity:1;visibility:visible}
+#left .paragraph-heading-row .bookmark-btn.on{opacity:1;visibility:visible}
 @media(hover:none){#left .paragraph-heading-row .bookmark-btn{opacity:1;visibility:visible}}
 body.review-active #left .paragraph-heading-row .bookmark-btn{display:none!important}
 @media(max-width:720px){#left .paragraph-heading-row{gap:4px}#left .paragraph-heading-row h3{font-size:12px}#left .paragraph-heading-row .heading-slot{min-height:32px;padding:4px}}
