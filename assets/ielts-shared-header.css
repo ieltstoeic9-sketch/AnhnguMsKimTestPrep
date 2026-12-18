@@ -37,36 +37,27 @@ body #exam .bar #modeLabel[data-kim-center]{position:absolute;left:50%;transform
 @media(max-width:650px){body #exam .bar #modeLabel[data-kim-center]{position:static;transform:none;margin-inline:auto}}
 
 
-/* MASTER 2.3 — Test History. Match existing navigation; no changes to
-   question panels, timers, header visibility, auth or submission. */
-a.kim-test-history{
- font:700 var(--kim-header-menu-size)/1.35 var(--kim-header-menu-font)!important;
- color:var(--kim-header-menu-color)!important;text-decoration:none;white-space:nowrap;
-}
-a.kim-test-history:hover,a.kim-test-history:focus-visible{
- background:#edf3f9;outline:2px solid #cdddeb;outline-offset:1px;border-radius:6px;
-}
-a.kim-history-fallback{display:none!important}
-a.kim-history-fallback,a.kim-history-writing-practice{
- padding:5px 10px;border:1px solid #cbd8e7;border-radius:6px;background:#edf3f9;
- width:max-content;max-width:100%;margin:4px 0;align-items:center;
-}
-a.kim-history-writing-practice{display:inline-flex}
-body.reading-active:not(.mode-exam):not(.kim-reading-exam) a.kim-history-reading,
-body.review-active a.kim-history-reading,
-body[data-listening-mode="review"] a.kim-history-listening-review,
-body[data-listening-mode="practice"] a.kim-history-listening-practice,
-body:has(#result:not([hidden])) #homeHeader a.kim-history-writing-result{
- display:inline-flex!important;
-}
-body[data-listening-mode="practice"] a.kim-history-listening-practice{margin:4px 8px;}
-/* Exam hard exclusion: cover all audited mode markers, but preserve Review. */
-body[data-listening-mode="exam"] a.kim-test-history,
-body.reading-active:not(.review-active):is(.mode-exam,.kim-reading-exam) a.kim-test-history,
-body:has(#exam:not([hidden]) #modeLabel[data-kim-exam="true"]) a.kim-test-history,
-body:has(#exam:not([hidden]) #practiceHeader[hidden]) a.kim-test-history,
-:fullscreen a.kim-test-history{display:none!important}
+/* MASTER 2.5 — same account line as Homepage. Never change image dimensions
+   in existing full headers; flex wrapping keeps small screens readable. */
+.kim-account-row:not(.mskim-listening-mini){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px 16px!important;flex-wrap:wrap;min-width:0}
+.kim-account-row > .kim-account-area{margin-left:auto}
+.kim-account-area{display:flex;align-items:center;justify-content:flex-end;gap:8px 12px;flex-wrap:wrap;text-align:right;min-width:0;font:700 13px/1.35 Arial,"Segoe UI",sans-serif;color:#102b50;letter-spacing:normal}
+.kim-account-area[hidden]{display:none!important}
+.kim-account-area .kim-account-label{font:600 13px/1.35 Arial,"Segoe UI",sans-serif;color:#475569;overflow-wrap:anywhere}
+.kim-account-area a.kim-account-link{font:700 13px/1.35 Arial,"Segoe UI",sans-serif!important;color:#102b50!important;text-decoration:none!important;white-space:nowrap;background:none!important;border:0!important;padding:0!important;letter-spacing:normal!important}
+.kim-account-area a.kim-account-link:hover,.kim-account-area a.kim-account-link:focus-visible{text-decoration:underline!important;outline-offset:3px}
+.kim-account-legacy-row{width:100%;min-width:0;background:white;padding:4px 0}
+.kim-account-legacy-logo{flex:0 1 auto;min-width:0}
+.kim-account-legacy-logo img{max-width:100%;object-fit:contain}
+.kim-portal-history-nav{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+/* Legacy Listening Practice had its own header hidden by the earlier
+   MASTER rule; show the original branded header here, not in Exam. */
+body[data-listening-mode="practice"].kim-listening-started:not(.kim-listening-review)>header.header{display:block!important}
+body[data-listening-mode="exam"] .kim-account-area,
+body.reading-active:not(.review-active):is(.mode-exam,.kim-reading-exam) .kim-account-area,
+body:has(#exam:not([hidden]) #modeLabel[data-kim-exam="true"]) .kim-account-area,
+body:has(#exam:not([hidden]) #practiceHeader[hidden]) .kim-account-area,
+:fullscreen .kim-account-area{display:none!important}
+@media(max-width:650px){.kim-account-area,.kim-account-area .kim-account-label,.kim-account-area a.kim-account-link{font-size:12px!important}.kim-account-row{gap:5px 10px!important}}
 
-/* MASTER 2.4 — compact navigation on the standalone student-login page. */
-.kim-portal-history-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px 16px;flex-wrap:wrap}
-.kim-portal-history-nav a.kim-test-history{padding:5px 8px;border-radius:6px}
+header > .top.kim-account-row > #logout{order:2}

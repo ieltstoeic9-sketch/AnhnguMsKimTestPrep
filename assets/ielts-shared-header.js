@@ -1,4 +1,4 @@
-/* Shared header for IELTS Test Prep SELECTION pages only. No auth/quiz hooks. */
+/* Shared Header MASTER 2.5 — account row for learner pages; read-only Firebase session. */
 (()=>{'use strict';
  const script=document.currentScript;
  if(!script)return;
@@ -14,48 +14,98 @@
  const resourceSection=[...resources].find(key=>location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL(routes[key],base).pathname.replace(/\/$/,''));
  const isTest=/\/(academic|general-training)\/no-\d+\/test\d+\/(listening|reading|writing)(?:\/|$)/i.test(location.pathname);
  const fullMenus='.site-primary-nav,.mskim-ielts-menu,.site-header .full-menu,.brand-header .brand-links,.kim-test-header .master-full';
- // MASTER 2.4: Test History on every student-facing shared header. Opens in a new tab
- // so unsaved work, audio, and the current attempt remain in their own tab.
+ // Account display mirrors the homepage. Never touch test state or sign-in state.
  function isHistoryExam(){
   const body=document.body;
-  if(body.dataset.listeningMode==='exam')return true;
+  if(body.dataset.listeningMode==='exam'||document.fullscreenElement)return true;
   if(body.classList.contains('reading-active')&&!body.classList.contains('review-active')&&
      (body.classList.contains('mode-exam')||body.classList.contains('kim-reading-exam')))return true;
   const activeWriting=document.querySelector('#exam:not([hidden]) #modeLabel');
   return !!activeWriting&&(activeWriting.dataset.kimExam==='true'||activeWriting.textContent.trim()==='Exam Mode');
  }
- function addTestHistory(){
-  const skill=path.match(/\/(listening|reading|writing)(?:\/|$)/)?.[1];
-  function appendHistory(parent,extra=''){
-   if(!parent||parent.querySelector(':scope > [data-kim-test-history]'))return;
-   const a=document.createElement('a');
-   a.href=to('student/');a.textContent='Test History';
-   a.target='_blank';a.rel='noopener noreferrer';
-   a.className='kim-test-history'+(parent.classList.contains('site-primary-nav')?' site-nav-link':'')+(extra?' '+extra:'');
-   a.setAttribute('data-kim-test-history','');
-   a.setAttribute('aria-label','Test History (opens in a new tab)');
-   // A history tab does not leave this attempt. Keep the old leave
-   // confirmation on all other links; block access from the exam UI.
-   a.addEventListener('click',e=>{if(isHistoryExam())e.preventDefault();e.stopImmediatePropagation();},true);
-   parent.append(a);
+ const portalPage=location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL('portal/',base).pathname.replace(/\/$/,'');
+ const studentPage=location.pathname.replace(/index\.html$/i,'').replace(/\/$/,'')===new URL('student/',base).pathname.replace(/\/$/,'');
+ function logo(){
+  const a=document.createElement('a');a.href=to('');a.className='mskim-ielts-brand kim-account-legacy-logo';
+  a.setAttribute('aria-label','Anh ngữ Ms. Kim — Homepage');
+  if(isTest)a.addEventListener('click',e=>{if(!confirm('Leave this page? Please submit or save your work before leaving.'))e.preventDefault();});
+  for(const [cls,file,alt] of [['mskim-symbol','kim-symbol.png','Logo Anh ngữ Ms. Kim'],['mskim-wordmark','kim-wordmark.png','Anh ngữ Ms. Kim — Key to IELTS Mastery']]){
+   const img=document.createElement('img');img.className=cls;img.src=to('assets/'+file);img.alt=alt;a.append(img);
   }
-  // Modern landing, practice and review menus, including compact headers.
-  document.querySelectorAll(fullMenus+',.site-header .compact-menu,.mskim-listening-mini .mskim-mini-links,[data-kim-full-menu]').forEach(menu=>appendHistory(menu));
-  if(!isTest)return;
-  // Existing legacy data-kim-full-menu is hidden after START. Add small,
-  // mode-gated links instead of changing any original header display rules.
-  document.querySelectorAll('header:has(> [data-kim-full-menu])').forEach(h=>{
-   if(skill==='reading')appendHistory(h,'kim-history-fallback kim-history-reading');
-   if(skill==='listening'){
-    appendHistory(h,'kim-history-fallback kim-history-listening-review');
-    appendHistory(document.querySelector('.sticky'),'kim-history-fallback kim-history-listening-practice');
-   }
-   if(skill==='writing'&&h.id==='homeHeader'&&!h.querySelector('.brand-links'))appendHistory(h,'kim-history-fallback kim-history-writing-result');
+  return a;
+ }
+ function addAccounts(){
+  // Homepage already implements the verified account row, including logout.
+  if(document.querySelector('#accountArea'))return;
+  const rows=new Set(document.querySelectorAll('.mskim-ielts-brandline,header.site-header .brandline,header .brand-logo-row,header .master-brandline,header.header > .container'));
+  // A few older Listening pages have a compact brand outside a header.
+  document.querySelectorAll('.mskim-listening-mini').forEach(row=>rows.add(row));
+  // Legacy Reading: retain the crumb and teacher-back button outside the brand row.
+  document.querySelectorAll('header.bar:not(.site-header) > .brand').forEach(brand=>{
+   const row=document.createElement('div');row.className='kim-account-legacy-row';
+   brand.replaceWith(row);row.append(logo());rows.add(row);
   });
-  if(skill==='writing'){
-   const h=document.querySelector('#exam > header');
-   if(h&&!h.querySelector('nav'))appendHistory(h,'kim-history-writing-practice');
+  // Legacy Writing: replace only the textual branding, never the menu or controls.
+  document.querySelectorAll('#homeHeader,#practiceHeader,#exam > header').forEach(h=>{
+   if(h.querySelector('.brand-logo-row,.master-brandline,.kim-account-legacy-row'))return;
+   const brand=h.querySelector(':scope > .brand-name');
+   const small=h.querySelector(':scope > small');
+   if(!brand&&!small)return;
+   if(brand)brand.remove();
+   for(const n of [...h.childNodes])if(n.nodeType===3&&/ANH NGỮ MS\. KIM/i.test(n.textContent))n.remove();
+   if(small)small.remove();
+   const row=document.createElement('div');row.className='kim-account-legacy-row';row.append(logo());h.prepend(row);rows.add(row);
+  });
+  if(portalPage||studentPage){
+   const top=document.querySelector('header > .top');
+   if(top){
+    const brand=top.querySelector(':scope > .brand');if(brand)brand.replaceWith(logo());
+    const old=top.querySelector('.kim-portal-history-nav .kim-test-history');if(old)old.remove();
+    rows.add(top);
+   }
   }
+  const areas=[];
+  for(const row of rows){
+   if(row.querySelector(':scope > .kim-account-area'))continue;
+   row.classList.add('kim-account-row');
+   const area=document.createElement('div');area.className='kim-account-area';area.hidden=true;
+   area.setAttribute('aria-label','Tài khoản');
+   row.append(area);areas.push(area);
+  }
+  if(!areas.length)return;
+  function render(label,route,caption){
+   for(const area of areas){
+    area.replaceChildren();
+    if(label){const span=document.createElement('span');span.className='kim-account-label';span.textContent=label;area.append(span);}
+    if(route){
+     const a=document.createElement('a');a.href=to(route);a.textContent=caption;a.className='kim-account-link';
+     // Do not abandon an active practice attempt when viewing account history.
+     if(isTest){a.target='_blank';a.rel='noopener noreferrer';}
+     a.addEventListener('click',e=>{if(isHistoryExam())e.preventDefault();e.stopImmediatePropagation();},true);
+     area.append(a);
+    }
+    area.hidden=!area.childNodes.length;
+   }
+  }
+  const guest=()=>render('',portalPage||studentPage?null:'portal/','STUDENT LOGIN');
+  let revision=0;
+  Promise.all([import(to('shared/firebase.js')),import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js')])
+   .then(([{auth,db,roleFor},{onAuthStateChanged},{doc,getDoc}])=>{
+    onAuthStateChanged(auth,async user=>{
+     const current=++revision;
+     if(!user){guest();return;}
+     try{
+      const role=await roleFor(user);
+      let label='',route='',caption='';
+      if(role==='student'){
+       const snap=await getDoc(doc(db,'students',user.uid));
+       const profile=snap.data()||{};label='✓ @'+(profile.username||'student');route='student/';caption='MY TEST HISTORY';
+      }else if(role==='admin'){label='✓ Admin';route='admin/';caption='TEACHER DASHBOARD';}
+      if(current!==revision)return;
+      if(route)render(label,route,caption);else guest();
+     }catch(err){if(current===revision)guest();console.warn('Header account unavailable:',err);}
+    },()=>{revision++;guest();});
+   }).catch(err=>{guest();console.warn('Header account unavailable:',err);});
  }
  function adapt(){
   document.querySelectorAll('[data-kim-full-menu]').forEach(menu=>{
@@ -84,7 +134,7 @@
     el.replaceWith(a);
    }
   });
-  addTestHistory();
+  addAccounts();
  }
  if(adapterOnly||document.querySelector('.mskim-ielts-header')){adapt();return;}
  const header=document.createElement('header');
